@@ -1,0 +1,9 @@
+# ============================================================================
+# 数据库连接配置模板（阶段一地基契约 5.1）
+# 使用方法：复制本文件为 db.properties，填入本地实际账号口令。
+# 注意：db.properties 已被 .gitignore 排除，禁止将真实口令提交到仓库。
+# ============================================================================
+jdbc.driver=com.mysql.cj.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/community_access_registry?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+jdbc.username=root
+jdbc.password=your_password_here

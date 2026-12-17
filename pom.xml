@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.community</groupId>
+    <artifactId>community-access-registry</artifactId>
+    <version>0.1.0</version>
+    <packaging>war</packaging>
+
+    <name>小区进出人员登记信息管理系统</name>
+    <description>第8组 · Java高级程序设计大作业 · 题目2（Servlet+JDBC+MySQL / HTML+CSS+JQuery+AXIOS）</description>
+
+    <!--
+      技术栈冻结（对应契约 5.1，见 docs/接口契约文档.md）：
+      - 编译目标：JDK 17（本机 JDK 25 向下兼容运行）
+      - Servlet 容器：Tomcat 10.1.x（Jakarta Servlet 6.0）
+      - 数据库：MySQL 8.4，驱动 mysql-connector-j 8.4
+      - 客户端：HTML + CSS + jQuery 3.7.1 + axios 1.7.9（本地打包，答辩可离线）
+      - 禁止引入：JSP / Spring Boot / 任何 MVC 框架 / 前端框架 / 模板引擎（对应 T1-(1)）
+      - 辅助库（非框架，序列化/导出工具）：Gson（JSON 序列化）、Apache POI（Excel 导出，I6）
+    -->
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <servlet-api.version>6.0.0</servlet-api.version>
+        <mysql.version>8.4.0</mysql.version>
+        <gson.version>2.10.1</gson.version>
+        <poi.version>5.2.5</poi.version>
+        <junit.version>5.10.2</junit.version>
+    </properties>
+
+    <dependencies>
+        <!-- Servlet API（Tomcat 提供，打包时不打入 War） -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>${servlet-api.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- MySQL JDBC 驱动（运行时打入 War） -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql.version}</version>
+        </dependency>
+
+        <!-- JSON 序列化工具（非框架） -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>${gson.version}</version>
+        </dependency>
+
+        <!-- Excel 导出工具（非框架，支撑 I6 / R4-2） -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+
+        <!-- 单元测试框架（阶段二各成员自测用，地基先放一个冒烟用例验证链路） -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>community-access-registry</finalName>
+        <plugins>
+            <!-- War 打包 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+
+            <!-- 编译插件 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+
+            <!-- 测试插件 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小区门禁 · 独立入口</title>
+    <link rel="stylesheet" href="../css/common.css">
+</head>
+<body>
+<div class="gate-box">
+    <h2>小区门禁</h2>
+    <p class="hint" style="margin-bottom:16px;">独立门禁入口（I5），不接入后台登录态，按 R5 规则登记进出</p>
+
+    <div class="tabs">
+        <button id="tabOwner" class="active" type="button">业主进入（姓名 + 密码）</button>
+        <button id="tabVisitor" type="button">访客进入（仅密码）</button>
+    </div>
+
+    <div id="ownerPanel">
+        <div class="form-item">
+            <label for="ownerName">业主姓名</label>
+            <input type="text" id="ownerName" placeholder="请输入业主姓名">
+        </div>
+        <div class="form-item">
+            <label for="ownerPwd">密码</label>
+            <input type="password" id="ownerPwd" placeholder="请输入 6 位密码（R5）">
+        </div>
+    </div>
+
+    <div id="visitorPanel" style="display:none;">
+        <div class="form-item">
+            <label for="visitorPwd">访客密码</label>
+            <input type="password" id="visitorPwd" placeholder="请输入 8 位访客密码（R3）">
+        </div>
+    </div>
+
+    <button id="btnEnter" type="button">进入登记</button>
+    <button id="btnLeave" type="button" style="margin-top:10px;background:#67c23a;">离开登记</button>
+    <p id="msg" class="msg"></p>
+</div>
+
+<script src="../js/lib/jquery.min.js"></script>
+<script src="../js/lib/axios.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    // ===== 阶段一地基：仅预留独立门禁页面结构与两种模式切换 =====
+    // 阶段二由 B3（牟山松）实现 R5-2/R5-3 进出登记逻辑，调用 /gate/ 下 Servlet。
+
+    $('#tabOwner').on('click', function () {
+        $('#tabOwner').addClass('active');
+        $('#tabVisitor').removeClass('active');
+        $('#ownerPanel').show();
+        $('#visitorPanel').hide();
+    });
+
+    $('#tabVisitor').on('click', function () {
+        $('#tabVisitor').addClass('active');
+        $('#tabOwner').removeClass('active');
+        $('#visitorPanel').show();
+        $('#ownerPanel').hide();
+    });
+
+    $('#btnEnter').on('click', function () {
+        $('#msg').text('进出登记逻辑由 B3（牟山松）在阶段二实现（R5-2 进 / R5-3 出）。');
+    });
+    $('#btnLeave').on('click', function () {
+        $('#msg').text('进出登记逻辑由 B3（牟山松）在阶段二实现（R5-2 进 / R5-3 出）。');
+    });
+</script>
+</body>
+</html>

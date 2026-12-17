@@ -1,0 +1,206 @@
+/* ===== 小区进出人员登记信息管理系统 · 公共样式（阶段一地基） ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: #f4f6f9;
+    color: #333;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 28px;
+    color: #1f2d3d;
+    margin-bottom: 8px;
+}
+
+h2 {
+    font-size: 22px;
+    color: #1f2d3d;
+    margin-bottom: 24px;
+}
+
+.subtitle {
+    color: #8492a6;
+    margin-bottom: 40px;
+}
+
+.footnote {
+    margin-top: 40px;
+    color: #99a5b5;
+    font-size: 13px;
+}
+
+/* 入口卡片 */
+.entry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.entry-card {
+    display: block;
+    background: #fff;
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.entry-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.entry-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2d3d;
+    margin-bottom: 8px;
+}
+
+.entry-desc {
+    font-size: 13px;
+    color: #8492a6;
+}
+
+/* 表单 */
+.login-box, .gate-box, .menu-panel {
+    max-width: 420px;
+    margin: 60px auto;
+    background: #fff;
+    border-radius: 10px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.form-item {
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.form-item label {
+    display: block;
+    font-size: 14px;
+    color: #5e6d82;
+    margin-bottom: 6px;
+}
+
+.form-item input[type="text"],
+.form-item input[type="password"],
+.form-item input[type="file"],
+.form-item select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dcdfe6;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-item input:focus {
+    border-color: #409eff;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #409eff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #337ecc;
+}
+
+.hint {
+    font-size: 12px;
+    color: #99a5b5;
+    margin-top: 6px;
+}
+
+.msg {
+    margin-top: 16px;
+    font-size: 14px;
+    color: #e6a23c;
+}
+
+/* 后台顶栏与菜单 */
+.topbar {
+    background: #1f2d3d;
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 24px;
+}
+
+.menu-card {
+    display: block;
+    background: #fff;
+    border-radius: 10px;
+    padding: 26px;
+    text-decoration: none;
+    color: #1f2d3d;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.menu-card .menu-owner {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: #99a5b5;
+    margin-top: 6px;
+}
+
+/* 门禁页 */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tabs button {
+    flex: 1;
+    background: #eef2f7;
+    color: #5e6d82;
+}
+
+.tabs button.active {
+    background: #409eff;
+    color: #fff;
+}
