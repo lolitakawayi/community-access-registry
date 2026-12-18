@@ -12,7 +12,7 @@
     <form id="loginForm">
         <div class="form-item">
             <label for="username">账号</label>
-            <input type="text" id="username" name="username" placeholder="请输入管理员账号">
+            <input type="text" id="username" name="username" placeholder="请输入管理员账号" autocomplete="off">
         </div>
         <div class="form-item">
             <label for="password">密码</label>
@@ -21,25 +21,61 @@
         <div class="form-item">
             <label for="usbKey">优盾（优盘）</label>
             <input type="file" id="usbKey" accept=".txt,.key">
-            <p class="hint">选择优盘中的 usbkey.txt 文件（R4-1 优盘模拟优盾，接入位）</p>
+            <p class="hint">选择优盘中的 usbkey.txt 文件，用优盘模拟优盾验证管理员身份</p>
         </div>
-        <button type="submit">登录</button>
+        <button type="submit" id="loginBtn">登录</button>
     </form>
     <p id="msg" class="msg"></p>
+    <p class="hint" style="margin-top:12px;">测试账号 admin / admin123，优盾文件 usbkey.txt 位于项目根目录</p>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
-    // ===== 阶段一地基：仅预留页面结构与优盾文件选择接入位 =====
-    // 阶段二由 B3（牟山松）在此实现 R4-1 登录逻辑：
-    //   1) 用 FileReader 读取 #usbKey 所选优盘文件内容；
-    //   2) 将账号、密码、优盾内容 POST 到 /auth/ 下的登录 Servlet；
-    //   3) 登录成功（后端写入会话）后跳转 ../admin/index.html。
-    $('#loginForm').on('submit', function (e) {
-        e.preventDefault();
-        $('#msg').text('登录逻辑由 B3（牟山松）在阶段二实现：账号密码校验 + 优盾（优盘文件）校验。');
+    $(function () {
+        $('#loginBtn').prop('disabled', true);
+
+        function checkReady() {
+            $('#loginBtn').prop('disabled', $('#username').val().trim() === '' ||
+                $('#password').val() === '' || $('#usbKey')[0].files.length === 0);
+        }
+        $('#username, #password, #usbKey').on('input change', checkReady);
+
+        $('#loginForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var file = $('#usbKey')[0].files[0];
+            if (!file) {
+                $('#msg').css('color', '#f56c6c').text('请选择优盾文件（优盘中的 usbkey.txt）');
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function () {
+                var usbKey = String(reader.result || '');
+                $('#msg').css('color', '#e6a23c').text('正在验证账号、密码与优盾…');
+                $('#loginBtn').prop('disabled', true);
+
+                http.post('/auth/login', {
+                    username: $('#username').val().trim(),
+                    password: $('#password').val(),
+                    usbKey: usbKey
+                }).then(function (res) {
+                    $('#msg').css('color', '#67c23a').text('登录成功，正在进入后台…');
+                    setTimeout(function () {
+                        window.location.href = '../admin/index.html';
+                    }, 600);
+                }).catch(function (err) {
+                    $('#msg').css('color', '#f56c6c').text((err && err.message) || '登录失败，请重试');
+                    $('#loginBtn').prop('disabled', false);
+                });
+            };
+            reader.onerror = function () {
+                $('#msg').css('color', '#f56c6c').text('读取优盾文件失败，请重新选择');
+            };
+            reader.readAsText(file);
+        });
     });
 </script>
 </body>
