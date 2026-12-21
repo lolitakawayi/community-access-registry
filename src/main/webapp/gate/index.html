@@ -5,11 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>小区门禁 · 独立入口</title>
     <link rel="stylesheet" href="../css/common.css">
+    <style>
+        .door {
+            display: none;
+            margin: 18px 0 6px;
+            padding: 18px;
+            border-radius: 8px;
+            background: #ecf9f2;
+            border: 1px solid #95d5b2;
+            color: #1e7e52;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .door small {
+            display: block;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #3d8b68;
+        }
+        .gate-box .hint { text-align: center; }
+    </style>
 </head>
 <body>
 <div class="gate-box">
     <h2>小区门禁</h2>
-    <p class="hint" style="margin-bottom:16px;">独立门禁入口（I5），不接入后台登录态，按 R5 规则登记进出</p>
+    <p class="hint" style="margin-bottom:16px;">独立门禁入口，不接入后台登录态，按 R5 规则登记进出</p>
 
     <div class="tabs">
         <button id="tabOwner" class="active" type="button">业主进入（姓名 + 密码）</button>
@@ -23,16 +45,18 @@
         </div>
         <div class="form-item">
             <label for="ownerPwd">密码</label>
-            <input type="password" id="ownerPwd" placeholder="请输入 6 位密码（R5）">
+            <input type="password" id="ownerPwd" placeholder="请输入业主进入密码">
         </div>
     </div>
 
     <div id="visitorPanel" style="display:none;">
         <div class="form-item">
             <label for="visitorPwd">访客密码</label>
-            <input type="password" id="visitorPwd" placeholder="请输入 8 位访客密码（R3）">
+            <input type="password" id="visitorPwd" placeholder="请输入 8 位访客密码">
         </div>
     </div>
+
+    <div id="door" class="door"></div>
 
     <button id="btnEnter" type="button">进入登记</button>
     <button id="btnLeave" type="button" style="margin-top:10px;background:#67c23a;">离开登记</button>
@@ -43,28 +67,69 @@
 <script src="../js/lib/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
-    // ===== 阶段一地基：仅预留独立门禁页面结构与两种模式切换 =====
-    // 阶段二由 B3（牟山松）实现 R5-2/R5-3 进出登记逻辑，调用 /gate/ 下 Servlet。
+    $(function () {
+        var role = 'owner';
 
-    $('#tabOwner').on('click', function () {
-        $('#tabOwner').addClass('active');
-        $('#tabVisitor').removeClass('active');
-        $('#ownerPanel').show();
-        $('#visitorPanel').hide();
-    });
+        function showMsg(text, color) {
+            $('#msg').css('color', color).text(text);
+        }
 
-    $('#tabVisitor').on('click', function () {
-        $('#tabVisitor').addClass('active');
-        $('#tabOwner').removeClass('active');
-        $('#visitorPanel').show();
-        $('#ownerPanel').hide();
-    });
+        $('#tabOwner').on('click', function () {
+            role = 'owner';
+            $('#tabOwner').addClass('active');
+            $('#tabVisitor').removeClass('active');
+            $('#ownerPanel').show();
+            $('#visitorPanel').hide();
+            $('#door').hide();
+            showMsg('', '#e6a23c');
+        });
 
-    $('#btnEnter').on('click', function () {
-        $('#msg').text('进出登记逻辑由 B3（牟山松）在阶段二实现（R5-2 进 / R5-3 出）。');
-    });
-    $('#btnLeave').on('click', function () {
-        $('#msg').text('进出登记逻辑由 B3（牟山松）在阶段二实现（R5-2 进 / R5-3 出）。');
+        $('#tabVisitor').on('click', function () {
+            role = 'visitor';
+            $('#tabVisitor').addClass('active');
+            $('#tabOwner').removeClass('active');
+            $('#visitorPanel').show();
+            $('#ownerPanel').hide();
+            $('#door').hide();
+            showMsg('', '#e6a23c');
+        });
+
+        function submit(action) {
+            var payload = { action: action, role: role };
+            if (role === 'owner') {
+                payload.name = $('#ownerName').val().trim();
+                payload.password = $('#ownerPwd').val();
+                if (!payload.name || !payload.password) {
+                    showMsg('请输入业主姓名和密码', '#f56c6c');
+                    return;
+                }
+            } else {
+                payload.password = $('#visitorPwd').val().trim();
+                if (!payload.password) {
+                    showMsg('请输入访客密码', '#f56c6c');
+                    return;
+                }
+            }
+
+            $('#door').hide();
+            showMsg('正在验证…', '#e6a23c');
+            http.post('/gate/access', payload).then(function (res) {
+                var data = res.data || {};
+                var r = data.record || {};
+                var isOwner = (r.isOwner === true) || (Number(r.isOwner) === 1);
+                var when = action === 'enter' ? r.enterTime : (r.leaveTime || r.enterTime);
+                $('#door').html('🚪 门已经打开<small>' +
+                    (action === 'enter' ? '进入时间：' : '离开时间：') + (when || '') +
+                    '　|　' + (isOwner ? '业主' : '非业主') + '　|　' + (r.name || '') + '</small>').show();
+                showMsg(res.message || '登记成功', '#67c23a');
+            }).catch(function (err) {
+                $('#door').hide();
+                showMsg((err && err.message) || '登记失败，请重试', '#f56c6c');
+            });
+        }
+
+        $('#btnEnter').on('click', function () { submit('enter'); });
+        $('#btnLeave').on('click', function () { submit('leave'); });
     });
 </script>
 </body>
