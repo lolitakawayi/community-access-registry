@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>访客来访登记</title>
+    <link rel="stylesheet" href="../css/common.css">
+</head>
+<body>
+<div class="gate-box" style="max-width:520px;">
+    <h2>访客来访登记</h2>
+    <p class="hint" style="margin-bottom:16px;">R3 · 录入访客信息与来访时间范围，系统生成 8 位唯一密码（含大小写字母和数字），超时自动失效</p>
+
+    <div class="form-item">
+        <label for="visitorName">姓名</label>
+        <input type="text" id="visitorName" placeholder="请输入访客姓名">
+    </div>
+    <div class="form-item">
+        <label for="visitorIdCard">身份证号</label>
+        <input type="text" id="visitorIdCard" placeholder="请输入身份证号">
+    </div>
+    <div class="form-item">
+        <label for="visitorPhone">手机号</label>
+        <input type="text" id="visitorPhone" placeholder="请输入手机号">
+    </div>
+    <div class="form-item">
+        <label for="visitorReason">来访事由</label>
+        <input type="text" id="visitorReason" placeholder="如：探望父母、上门保洁、送快递、维修">
+    </div>
+    <div class="form-item">
+        <label for="startTime">来访开始时间</label>
+        <input type="datetime-local" id="startTime">
+    </div>
+    <div class="form-item">
+        <label for="endTime">来访结束时间</label>
+        <input type="datetime-local" id="endTime">
+    </div>
+
+    <button id="btnRegister" type="button">登记并生成密码</button>
+    <p id="msg" class="msg"></p>
+
+    <div id="result" style="display:none;margin-top:20px;text-align:center;">
+        <p style="color:#5e6d82;font-size:14px;">登记成功，您的访客密码为：</p>
+        <p id="pwdText" style="font-size:32px;font-weight:700;letter-spacing:4px;color:#67c23a;margin:8px 0;"></p>
+        <p class="hint">请在来访时间范围内使用，超出时间范围后密码自动失效</p>
+    </div>
+</div>
+
+<script src="../js/lib/jquery.min.js"></script>
+<script src="../js/lib/axios.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    function formParams(obj) {
+        var p = new URLSearchParams();
+        Object.keys(obj).forEach(function (k) { p.append(k, obj[k]); });
+        return p;
+    }
+
+    $('#btnRegister').on('click', function () {
+        var name = $('#visitorName').val().trim();
+        var idCard = $('#visitorIdCard').val().trim();
+        var phone = $('#visitorPhone').val().trim();
+        var reason = $('#visitorReason').val().trim();
+        var startTime = $('#startTime').val();
+        var endTime = $('#endTime').val();
+
+        if (!name || !idCard || !phone || !reason) {
+            $('#msg').text('请完整填写姓名、身份证号、手机号、来访事由');
+            return;
+        }
+        if (!startTime || !endTime) {
+            $('#msg').text('请选择来访时间范围');
+            return;
+        }
+        if (startTime >= endTime) {
+            $('#msg').text('来访结束时间必须晚于开始时间');
+            return;
+        }
+
+        http.post('/visitor/api/register', formParams({
+            name: name,
+            idCard: idCard,
+            phone: phone,
+            reason: reason,
+            startTime: startTime,
+            endTime: endTime
+        })).then(function (res) {
+            $('#result').show();
+            $('#pwdText').text(res.data);
+            $('#msg').text('');
+        }).catch(function (err) {
+            $('#msg').text(err.message || '登记失败');
+        });
+    });
+</script>
+</body>
+</html>
