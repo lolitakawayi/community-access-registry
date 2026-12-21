@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>业主注册确认与修改</title>
+    <link rel="stylesheet" href="../css/common.css">
+</head>
+<body>
+<div class="gate-box" style="max-width:520px;">
+    <h2>业主注册确认与修改</h2>
+    <p class="hint" style="margin-bottom:16px;">R2 · 输入姓名、身份证号和居住楼栋验证通过后，可修改手机号、门牌号和进入密码</p>
+
+    <!-- 第一步：身份验证（R2-2） -->
+    <div id="verifyPanel">
+        <div class="form-item">
+            <label for="verifyName">姓名</label>
+            <input type="text" id="verifyName" placeholder="请输入业主姓名">
+        </div>
+        <div class="form-item">
+            <label for="verifyIdCard">身份证号</label>
+            <input type="text" id="verifyIdCard" placeholder="请输入身份证号">
+        </div>
+        <div class="form-item">
+            <label for="verifyBuilding">居住楼栋</label>
+            <select id="verifyBuilding">
+                <option value="">请选择楼栋</option>
+            </select>
+        </div>
+        <button id="btnVerify" type="button">验证身份</button>
+    </div>
+
+    <!-- 第二步：确认与修改（R2-2，仅手机号/门牌号/密码可改） -->
+    <div id="confirmPanel" style="display:none;">
+        <div class="form-item">
+            <label>姓名</label>
+            <input type="text" id="confirmName" disabled>
+        </div>
+        <div class="form-item">
+            <label>身份证号</label>
+            <input type="text" id="confirmIdCard" disabled>
+        </div>
+        <div class="form-item">
+            <label>居住楼栋</label>
+            <input type="text" id="confirmBuilding" disabled>
+        </div>
+        <div class="form-item">
+            <label for="confirmPhone">手机号</label>
+            <input type="text" id="confirmPhone" placeholder="请输入手机号">
+        </div>
+        <div class="form-item">
+            <label for="confirmRoomNo">门牌号</label>
+            <input type="text" id="confirmRoomNo" placeholder="请输入门牌号">
+        </div>
+        <div class="form-item">
+            <label for="confirmPassword">进入密码</label>
+            <input type="password" id="confirmPassword" placeholder="请设置进入小区的密码">
+        </div>
+        <button id="btnConfirm" type="button">确认修改</button>
+        <button id="btnBack" type="button" style="margin-top:10px;background:#909399;">返回重新验证</button>
+    </div>
+
+    <p id="msg" class="msg"></p>
+</div>
+
+<script src="../js/lib/jquery.min.js"></script>
+<script src="../js/lib/axios.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    var buildingId = '';
+    var verifyName = '';
+    var verifyIdCard = '';
+
+    // 加载楼栋下拉数据（GET /owner/api/buildings）
+    function loadBuildings() {
+        http.get('/owner/api/buildings').then(function (res) {
+            var data = res.data || [];
+            $('#verifyBuilding').empty().append('<option value="">请选择楼栋</option>');
+            data.forEach(function (b) {
+                $('#verifyBuilding').append(
+                    '<option value="' + b.id + '">' + b.buildingName + '（' + b.buildingCode + '）</option>'
+                );
+            });
+        }).catch(function (err) {
+            $('#msg').text(err.message || '楼栋数据加载失败');
+        });
+    }
+
+    // 身份验证（POST /owner/verify）
+    $('#btnVerify').on('click', function () {
+        verifyName = $('#verifyName').val().trim();
+        verifyIdCard = $('#verifyIdCard').val().trim();
+        buildingId = $('#verifyBuilding').val();
+        if (!verifyName || !verifyIdCard || !buildingId) {
+            $('#msg').text('请完整填写姓名、身份证号和居住楼栋');
+            return;
+        }
+        http.post('/owner/api/verify', {
+            name: verifyName,
+            idCard: verifyIdCard,
+            buildingId: buildingId
+        }).then(function (res) {
+            var o = res.data;
+            $('#confirmName').val(o.name);
+            $('#confirmIdCard').val(o.idCard);
+            $('#confirmBuilding').val(o.buildingName || '');
+            $('#confirmPhone').val(o.phone || '');
+            $('#confirmRoomNo').val(o.roomNo || '');
+            $('#confirmPassword').val('');
+            $('#verifyPanel').hide();
+            $('#confirmPanel').show();
+            $('#msg').text('身份验证通过，请修改手机号、门牌号和进入密码');
+        }).catch(function (err) {
+            $('#msg').text(err.message || '验证失败');
+        });
+    });
+
+    // 确认修改（POST /owner/confirm）
+    $('#btnConfirm').on('click', function () {
+        var phone = $('#confirmPhone').val().trim();
+        var roomNo = $('#confirmRoomNo').val().trim();
+        var password = $('#confirmPassword').val();
+        if (!phone || !roomNo || !password) {
+            $('#msg').text('请完整填写手机号、门牌号和进入密码');
+            return;
+        }
+        http.post('/owner/api/confirm', {
+            name: verifyName,
+            idCard: verifyIdCard,
+            buildingId: buildingId,
+            phone: phone,
+            roomNo: roomNo,
+            password: password
+        }).then(function (res) {
+            $('#msg').text(res.message || '信息确认成功');
+            $('#btnConfirm').prop('disabled', true);
+        }).catch(function (err) {
+            $('#msg').text(err.message || '信息确认失败');
+        });
+    });
+
+    // 返回重新验证
+    $('#btnBack').on('click', function () {
+        $('#confirmPanel').hide();
+        $('#verifyPanel').show();
+        $('#msg').text('');
+        $('#btnConfirm').prop('disabled', false);
+    });
+
+    loadBuildings();
+</script>
+</body>
+</html>
