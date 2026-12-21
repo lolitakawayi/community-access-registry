@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>楼栋信息管理</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <style>
+        .page { max-width: 960px; margin: 24px auto; padding: 0 24px; }
+        .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .panel h2 { font-size: 17px; margin-bottom: 14px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .row .form-item { flex: 1; min-width: 180px; margin-bottom: 0; }
+        .row button { width: auto; padding: 10px 22px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef0f3; }
+        th { color: #5e6d82; font-weight: 600; }
+        .link { color: #409eff; cursor: pointer; margin-right: 10px; text-decoration: none; }
+        .link.danger { color: #f56c6c; }
+        .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <span>楼栋信息管理（R1-3）</span>
+    <a href="index.html" style="color:#fff;text-decoration:none;">返回后台</a>
+</header>
+
+<div class="page">
+    <div class="panel">
+        <h2 id="formTitle">新增楼栋</h2>
+        <input type="hidden" id="id">
+        <div class="row">
+            <div class="form-item">
+                <label for="name">楼栋名称</label>
+                <input type="text" id="name" placeholder="如：4号楼">
+            </div>
+            <div class="form-item">
+                <label for="code">楼栋编号</label>
+                <input type="text" id="code" placeholder="如：A04">
+            </div>
+            <button id="btnSave" type="button">保存</button>
+            <button id="btnReset" type="button" style="background:#909399;">重置</button>
+        </div>
+        <p class="hint">楼栋名称与编号需保持唯一（R1-3 唯一性处理）。</p>
+    </div>
+
+    <div class="panel">
+        <h2>楼栋列表</h2>
+        <div class="row" style="margin-bottom:14px;">
+            <div class="form-item">
+                <input type="text" id="keyword" placeholder="按名称 / 编号模糊查询">
+            </div>
+            <button id="btnSearch" type="button">查询</button>
+        </div>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>楼栋名称</th><th>楼栋编号</th><th>创建时间</th><th>操作</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="../js/lib/jquery.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    var editingId = null;
+
+    function loadList(keyword) {
+        http.get('/admin/building', { action: 'list', keyword: keyword || '' }).then(function (res) {
+            var rows = res.data || [];
+            var html = '';
+            if (rows.length === 0) {
+                html = '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+            }
+            rows.forEach(function (b) {
+                html += '<tr>'
+                    + '<td>' + b.id + '</td>'
+                    + '<td>' + escapeHtml(b.building_name) + '</td>'
+                    + '<td>' + escapeHtml(b.building_code) + '</td>'
+                    + '<td>' + (b.created_at || '') + '</td>'
+                    + '<td><a class="link" data-edit data-id="' + b.id + '">编辑</a>'
+                    + '<a class="link danger" data-del data-id="' + b.id + '">删除</a></td>'
+                    + '</tr>';
+            });
+            $('#tbody').html(html);
+        }).catch(function (err) {
+            alert((err && err.message) || '加载失败');
+        });
+    }
+
+    function resetForm() {
+        editingId = null;
+        $('#id').val('');
+        $('#name').val('');
+        $('#code').val('');
+        $('#formTitle').text('新增楼栋');
+    }
+
+    $('#btnSave').on('click', function () {
+        var name = $('#name').val().trim();
+        var code = $('#code').val().trim();
+        if (!name || !code) { alert('请填写楼栋名称与编号'); return; }
+        if (editingId == null) {
+            http.post('/admin/building', { action: 'add', name: name, code: code }).then(function (res) {
+                alert(res.message); resetForm(); loadList($('#keyword').val());
+            }).catch(function (err) { alert((err && err.message) || '新增失败'); });
+        } else {
+            http.post('/admin/building', { action: 'update', id: editingId, name: name, code: code }).then(function (res) {
+                alert(res.message); resetForm(); loadList($('#keyword').val());
+            }).catch(function (err) { alert((err && err.message) || '修改失败'); });
+        }
+    });
+
+    $('#btnReset').on('click', resetForm);
+    $('#btnSearch').on('click', function () { loadList($('#keyword').val()); });
+
+    $('#tbody').on('click', '[data-edit]', function () {
+        var id = $(this).data('id');
+        editingId = id;
+        var name = $(this).closest('tr').find('td').eq(1).text();
+        var code = $(this).closest('tr').find('td').eq(2).text();
+        $('#id').val(id);
+        $('#name').val(name);
+        $('#code').val(code);
+        $('#formTitle').text('编辑楼栋（ID ' + id + '）');
+    });
+
+    $('#tbody').on('click', '[data-del]', function () {
+        var id = $(this).data('id');
+        if (!confirm('确定删除该楼栋吗？')) return;
+        http.post('/admin/building', { action: 'delete', id: id }).then(function (res) {
+            alert(res.message); loadList($('#keyword').val());
+        }).catch(function (err) { alert((err && err.message) || '删除失败'); });
+    });
+
+    function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    loadList('');
+</script>
+</body>
+</html>

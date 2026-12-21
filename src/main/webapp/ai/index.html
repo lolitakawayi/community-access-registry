@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 功能</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <style>
+        .page { max-width: 1080px; margin: 24px auto; padding: 0 24px; }
+        .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+        .panel h2 { font-size: 17px; margin-bottom: 14px; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+        .row .form-item { flex: 1; min-width: 200px; margin-bottom: 0; }
+        .row button { width: auto; padding: 10px 22px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #eef0f3; }
+        th { color: #5e6d82; font-weight: 600; }
+        .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; background: #ecf5ff; color: #409eff; font-size: 12px; }
+        .chips a { display: inline-block; margin: 0 8px 8px 0; padding: 5px 12px; background: #f4f6f9; border-radius: 14px; color: #5e6d82; cursor: pointer; text-decoration: none; font-size: 13px; }
+        .chips a:hover { background: #e6f0ff; color: #409eff; }
+        .result-box { background: #f8fafc; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #5e6d82; }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <span>AI 功能（R6）</span>
+    <a href="index.html" style="color:#fff;text-decoration:none;">返回后台</a>
+</header>
+
+<div class="page">
+    <!-- ==================== R6-1 来访事由自动归类 ==================== -->
+    <div class="panel">
+        <h2>来访事由自动归类（R6-1）</h2>
+        <div class="row">
+            <div class="form-item">
+                <label for="reason">来访事由</label>
+                <input type="text" id="reason" placeholder="如：上门维修厨房水管 / 送快递包裹 / 探望父母">
+            </div>
+            <button id="btnClassify" type="button">自动归类</button>
+            <button id="btnBackfill" type="button" style="background:#67c23a;">批量回填未归类记录</button>
+        </div>
+        <div class="result-box" id="classifyResult" style="display:none;"></div>
+        <div class="row" style="margin-top:16px;">
+            <div class="form-item" style="flex:0 0 300px;">
+                <h2 style="font-size:15px;">按类别统计</h2>
+                <table>
+                    <thead><tr><th>类别</th><th>数量</th></tr></thead>
+                    <tbody id="statBody"></tbody>
+                </table>
+            </div>
+            <div class="form-item">
+                <h2 style="font-size:15px;">访客事由归类明细</h2>
+                <table>
+                    <thead><tr><th>姓名</th><th>来访事由</th><th>归类</th><th>来访时间范围</th></tr></thead>
+                    <tbody id="visitorBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== R6-2 自然语言查询 ==================== -->
+    <div class="panel">
+        <h2>自然语言查询（R6-2）</h2>
+        <div class="row">
+            <div class="form-item">
+                <label for="q">自然语言查询语句</label>
+                <input type="text" id="q" placeholder="如：上周晚上8点后所有外来人员记录">
+            </div>
+            <button id="btnQuery" type="button">查询</button>
+        </div>
+        <div class="chips" style="margin-top:8px;">
+            示例：
+            <a data-example="昨天晚上8点后所有外来人员记录">昨天晚上8点后所有外来人员记录</a>
+            <a data-example="本周所有业主进出记录">本周所有业主进出记录</a>
+            <a data-example="最近3天所有人员进出记录">最近3天所有人员进出记录</a>
+        </div>
+        <div class="result-box" id="queryDesc" style="display:none;"></div>
+        <table style="margin-top:12px;">
+            <thead>
+            <tr><th>姓名</th><th>是否业主</th><th>身份证号</th><th>手机号</th><th>进入时间</th><th>离开时间</th></tr>
+            </thead>
+            <tbody id="queryBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="../js/lib/jquery.min.js"></script>
+<script src="../js/common.js"></script>
+<script>
+    function loadStatistics() {
+        http.get('/ai/reason', { action: 'statistics' }).then(function (res) {
+            var rows = res.data || [];
+            var html = rows.length === 0 ? '<tr><td colspan="2" class="empty">暂无数据</td></tr>' : '';
+            rows.forEach(function (r) {
+                html += '<tr><td>' + escapeHtml(r.category) + '</td><td>' + r.cnt + '</td></tr>';
+            });
+            $('#statBody').html(html);
+        });
+    }
+
+    function loadVisitors() {
+        http.get('/ai/reason', { action: 'list' }).then(function (res) {
+            var rows = res.data || [];
+            var html = rows.length === 0 ? '<tr><td colspan="4" class="empty">暂无数据</td></tr>' : '';
+            rows.forEach(function (v) {
+                html += '<tr><td>' + escapeHtml(v.name) + '</td>'
+                    + '<td>' + escapeHtml(v.reason) + '</td>'
+                    + '<td><span class="badge">' + escapeHtml(v.category || '未分类') + '</span></td>'
+                    + '<td>' + (v.visit_start || '') + ' ~ ' + (v.visit_end || '') + '</td></tr>';
+            });
+            $('#visitorBody').html(html);
+        });
+    }
+
+    function refreshAi() { loadStatistics(); loadVisitors(); }
+
+    $('#btnClassify').on('click', function () {
+        var reason = $('#reason').val().trim();
+        if (!reason) { alert('请输入来访事由'); return; }
+        http.post('/ai/reason', { action: 'classify', reason: reason }).then(function (res) {
+            $('#classifyResult').html('来访事由「' + escapeHtml(res.data.reason) + '」自动归类为：<span class="badge">' + escapeHtml(res.data.category) + '</span>').show();
+        }).catch(function (err) { alert((err && err.message) || '归类失败'); });
+    });
+
+    $('#btnBackfill').on('click', function () {
+        if (!confirm('将按关键词规则自动归类所有未归类访客事由，是否继续？')) return;
+        http.post('/ai/reason', { action: 'backfill' }).then(function (res) {
+            alert(res.message); refreshAi();
+        }).catch(function (err) { alert((err && err.message) || '回填失败'); });
+    });
+
+    $('#btnQuery').on('click', function () {
+        var q = $('#q').val().trim();
+        if (!q) { alert('请输入自然语言查询语句'); return; }
+        http.get('/ai/query', { action: 'query', q: q }).then(function (res) {
+            $('#queryDesc').html('系统理解：' + escapeHtml(res.data.description) + '　共 ' + res.data.count + ' 条记录').show();
+            var rows = res.data.rows || [];
+            var html = rows.length === 0 ? '<tr><td colspan="6" class="empty">无符合条件的记录</td></tr>' : '';
+            rows.forEach(function (r) {
+                html += '<tr><td>' + escapeHtml(r.name) + '</td>'
+                    + '<td>' + (r.is_owner == 1 ? '业主' : '非业主') + '</td>'
+                    + '<td>' + (r.id_card || '') + '</td>'
+                    + '<td>' + (r.phone || '') + '</td>'
+                    + '<td>' + (r.enter_time || '') + '</td>'
+                    + '<td>' + (r.leave_time || '') + '</td></tr>';
+            });
+            $('#queryBody').html(html);
+        }).catch(function (err) { alert((err && err.message) || '查询失败'); });
+    });
+
+    $('.chips [data-example]').on('click', function () {
+        $('#q').val($(this).data('example'));
+        $('#btnQuery').trigger('click');
+    });
+
+    function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    refreshAi();
+</script>
+</body>
+</html>
