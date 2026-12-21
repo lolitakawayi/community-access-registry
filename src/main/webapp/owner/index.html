@@ -71,6 +71,12 @@
     var verifyName = '';
     var verifyIdCard = '';
 
+    function formParams(obj) {
+        var p = new URLSearchParams();
+        Object.keys(obj).forEach(function (k) { p.append(k, obj[k]); });
+        return p;
+    }
+
     // 加载楼栋下拉数据（GET /owner/api/buildings）
     function loadBuildings() {
         http.get('/owner/api/buildings').then(function (res) {
@@ -95,11 +101,11 @@
             $('#msg').text('请完整填写姓名、身份证号和居住楼栋');
             return;
         }
-        http.post('/owner/api/verify', {
+        http.post('/owner/api/verify', formParams({
             name: verifyName,
             idCard: verifyIdCard,
             buildingId: buildingId
-        }).then(function (res) {
+        })).then(function (res) {
             var o = res.data;
             $('#confirmName').val(o.name);
             $('#confirmIdCard').val(o.idCard);
@@ -124,14 +130,14 @@
             $('#msg').text('请完整填写手机号、门牌号和进入密码');
             return;
         }
-        http.post('/owner/api/confirm', {
+        http.post('/owner/api/confirm', formParams({
             name: verifyName,
             idCard: verifyIdCard,
             buildingId: buildingId,
             phone: phone,
             roomNo: roomNo,
             password: password
-        }).then(function (res) {
+        })).then(function (res) {
             $('#msg').text(res.message || '信息确认成功');
             $('#btnConfirm').prop('disabled', true);
         }).catch(function (err) {

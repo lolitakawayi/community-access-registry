@@ -50,6 +50,12 @@
 <script src="../js/lib/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
+    function formParams(obj) {
+        var p = new URLSearchParams();
+        Object.keys(obj).forEach(function (k) { p.append(k, obj[k]); });
+        return p;
+    }
+
     $('#btnRegister').on('click', function () {
         var name = $('#visitorName').val().trim();
         var idCard = $('#visitorIdCard').val().trim();
@@ -71,14 +77,14 @@
             return;
         }
 
-        http.post('/visitor/api/register', {
+        http.post('/visitor/api/register', formParams({
             name: name,
             idCard: idCard,
             phone: phone,
             reason: reason,
             startTime: startTime,
             endTime: endTime
-        }).then(function (res) {
+        })).then(function (res) {
             $('#result').show();
             $('#pwdText').text(res.data);
             $('#msg').text('');
