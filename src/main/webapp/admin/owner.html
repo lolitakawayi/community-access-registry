@@ -23,7 +23,7 @@
 <body>
 <header class="topbar">
     <span>业主信息管理（R1-5）</span>
-    <a href="index.html" style="color:#fff;text-decoration:none;">返回后台</a>
+    <span><span id="who"></span><a href="index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
 </header>
 
 <div class="page">
@@ -104,7 +104,7 @@
                 html = '<tr><td colspan="9" class="empty">暂无数据</td></tr>';
             }
             rows.forEach(function (o) {
-                html += '<tr>'
+                html += '<tr data-building="' + (o.building_id == null ? '' : o.building_id) + '">'
                     + '<td>' + o.id + '</td>'
                     + '<td>' + escapeHtml(o.name) + '</td>'
                     + '<td>' + escapeHtml(o.id_card) + '</td>'
@@ -172,12 +172,8 @@
         $('#id').val(editingId);
         $('#name').val(tds.eq(1).text());
         $('#idCard').val(tds.eq(2).text());
-        // 所属楼栋通过 building_name 反向定位
-        var bname = tds.eq(4).text();
-        var $sel = $('#buildingId');
-        $sel.find('option').each(function () {
-            if ($(this).text().indexOf(bname) === 0) { $sel.val($(this).val()); }
-        });
+        // 直接通过楼栋 ID 定位，避免同名楼栋定位错误
+        $('#buildingId').val($tr.data('building'));
         $('#phone').val(tds.eq(3).text());
         $('#roomNo').val(tds.eq(5).text());
         $('#password').val(tds.eq(6).text());
@@ -201,6 +197,19 @@
 
     loadBuildings();
     loadList('');
+
+    http.get('/auth/me').then(function (res) {
+        $('#who').text('当前管理员：' + res.data.username);
+    }).catch(function () { $('#who').text(''); });
+
+    $('#logout').on('click', function (e) {
+        e.preventDefault();
+        http.post('/auth/logout').then(function () {
+            window.location.href = '../auth/login.html';
+        }).catch(function () {
+            window.location.href = '../auth/login.html';
+        });
+    });
 </script>
 </body>
 </html>

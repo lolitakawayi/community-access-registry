@@ -9,7 +9,7 @@
 <body>
 <header class="topbar">
     <span>小区进出人员登记信息管理系统 · 后台管理</span>
-    <span id="who"></span>
+    <span><span id="who"></span><a href="#" id="logout">退出登录</a></span>
 </header>
 
 <div class="menu-grid">
@@ -35,7 +35,24 @@
 <script src="../js/lib/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
-    // 阶段二：进入后台时向后端查询当前登录管理员，回填 #who
+    $(function () {
+        // 回填当前登录管理员账号
+        http.get('/auth/me').then(function (res) {
+            $('#who').text('当前管理员：' + res.data.username);
+        }).catch(function () {
+            $('#who').text('');
+        });
+
+        // 退出登录
+        $('#logout').on('click', function (e) {
+            e.preventDefault();
+            http.post('/auth/logout').then(function () {
+                window.location.href = '../auth/login.html';
+            }).catch(function () {
+                window.location.href = '../auth/login.html';
+            });
+        });
+    });
 </script>
 </body>
 </html>

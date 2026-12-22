@@ -25,7 +25,7 @@
 <body>
 <header class="topbar">
     <span>AI 功能（R6）</span>
-    <a href="index.html" style="color:#fff;text-decoration:none;">返回后台</a>
+    <span><span id="who"></span><a href="index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
 </header>
 
 <div class="page">
@@ -162,6 +162,19 @@
     }
 
     refreshAi();
+
+    http.get('/auth/me').then(function (res) {
+        $('#who').text('当前管理员：' + res.data.username);
+    }).catch(function () { $('#who').text(''); });
+
+    $('#logout').on('click', function (e) {
+        e.preventDefault();
+        http.post('/auth/logout').then(function () {
+            window.location.href = '../auth/login.html';
+        }).catch(function () {
+            window.location.href = '../auth/login.html';
+        });
+    });
 </script>
 </body>
 </html>

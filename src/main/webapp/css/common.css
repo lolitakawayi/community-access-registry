@@ -152,6 +152,17 @@ button:hover {
     align-items: center;
 }
 
+.topbar a {
+    color: #9ecbff;
+    text-decoration: none;
+    margin-left: 14px;
+    font-size: 14px;
+}
+
+.topbar a:hover {
+    text-decoration: underline;
+}
+
 .menu-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
