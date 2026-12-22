@@ -82,10 +82,22 @@ public class BuildingServlet extends BaseServlet {
     }
 
     private long lng(Map<String, Object> map, String key, long def) {
-        String v = str(map, key);
-        if (v == null || v.isBlank()) {
+        Object v = map.get(key);
+        if (v == null) {
             return def;
         }
-        return Long.parseLong(v.trim());
+        // Gson 会把 JSON 数字解析为 Double（如 58 -> 58.0），直接转 long 避免出现 "58.0" 无法解析的问题
+        if (v instanceof Number) {
+            return ((Number) v).longValue();
+        }
+        String s = String.valueOf(v).trim();
+        if (s.isEmpty()) {
+            return def;
+        }
+        try {
+            return Long.parseLong(s);
+        } catch (NumberFormatException e) {
+            return def;
+        }
     }
 }

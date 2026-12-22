@@ -1,5 +1,6 @@
 package com.community.registry.visitor;
 
+import com.community.registry.ai.service.ReasonClassifier;
 import com.community.registry.common.util.PasswordUtil;
 import com.community.registry.common.web.BaseServlet;
 import com.community.registry.common.web.JsonResult;
@@ -65,6 +66,8 @@ public class VisitorServlet extends BaseServlet {
         v.setIdCard(idCard.trim());
         v.setPhone(phone.trim());
         v.setReason(reason.trim());
+        // R6-1 来访事由自动归类：登记时即按关键词规则归入固定类别，便于后续按类别统计
+        v.setCategory(ReasonClassifier.classify(reason.trim()));
         v.setVisitStart(startTime);
         v.setVisitEnd(endTime);
         v.setPassword(password);

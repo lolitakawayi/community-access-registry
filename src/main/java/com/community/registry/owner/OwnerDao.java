@@ -16,8 +16,8 @@ public class OwnerDao extends BaseDao {
     /** 按姓名 + 身份证号 + 所属楼栋校验原始业主信息（R2-2）。 */
     public Owner findByInfo(String name, String idCard, Long buildingId) {
         Map<String, Object> row = queryOne(
-                "SELECT o.id, o.name, o.id_card, o.phone, o.building_id, o.room_no, o.password, o.confirmed, "
-                        + "b.building_name "
+                "SELECT o.id, o.name, o.id_card, o.phone, o.building_id, o.room_no, o.password, "
+                        + "CAST(o.confirmed AS SIGNED) AS confirmed, b.building_name "
                         + "FROM owner o "
                         + "JOIN building b ON o.building_id = b.id "
                         + "WHERE o.name = ? AND o.id_card = ? AND o.building_id = ?",
@@ -65,6 +65,9 @@ public class OwnerDao extends BaseDao {
         }
         if (v instanceof Number) {
             return ((Number) v).intValue();
+        }
+        if (v instanceof Boolean) {
+            return (Boolean) v ? 1 : 0;
         }
         return Integer.valueOf(v.toString());
     }

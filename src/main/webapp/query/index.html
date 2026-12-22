@@ -182,9 +182,6 @@
 <script src="../js/common.js"></script>
 <script>
     $(function () {
-        // 让未登录时的 AJAX 请求拿到 401 JSON 而不是重定向的 HTML
-        request.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
-
         var lastParams = null;
 
         function esc(s) {

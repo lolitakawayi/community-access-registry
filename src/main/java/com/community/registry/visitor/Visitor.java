@@ -13,6 +13,7 @@ public class Visitor {
     private String visitStart;
     private String visitEnd;
     private String password;
+    private String category;
 
     public Long getId() {
         return id;
@@ -76,5 +77,13 @@ public class Visitor {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 }
