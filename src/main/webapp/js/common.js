@@ -72,3 +72,54 @@ var http = {
         return request.get(url, { params: params, responseType: 'blob' });
     }
 };
+
+/**
+ * 项目统一系统警告弹窗（替代浏览器原生 alert / confirm，保证全站风格一致）。
+ * - appAlert(message, type)：单按钮提示，type 可选 success / error / warning / info；
+ * - appConfirm(message)：双按钮确认，返回 Promise<boolean>，点「确定」resolve(true)，点「取消」resolve(false)。
+ */
+function appAlert(message, type) {
+    var conf = {
+        success: { icon: '✓', color: '#67c23a' },
+        error: { icon: '×', color: '#f56c6c' },
+        warning: { icon: '!', color: '#e6a23c' },
+        info: { icon: 'i', color: '#409eff' }
+    }[type || 'info'];
+
+    var $mask = $('<div class="app-modal-mask"></div>');
+    var $box = $('<div class="app-modal"></div>');
+    $box.append($('<div class="app-modal-icon"></div>').css('background', conf.color).text(conf.icon));
+    $box.append($('<div class="app-modal-body"></div>').text(message || ''));
+    var $footer = $('<div class="app-modal-footer"></div>');
+    var $ok = $('<button type="button" class="app-modal-btn primary">确定</button>');
+    $ok.on('click', function () { $mask.remove(); });
+    $footer.append($ok);
+    $box.append($footer);
+    $mask.append($box);
+    $('body').append($mask);
+}
+
+function appConfirm(message) {
+    return new Promise(function (resolve) {
+        var $mask = $('<div class="app-modal-mask"></div>');
+        var $box = $('<div class="app-modal"></div>');
+        $box.append($('<div class="app-modal-icon"></div>').css('background', '#e6a23c').text('!'));
+        $box.append($('<div class="app-modal-body"></div>').text(message || ''));
+        var $footer = $('<div class="app-modal-footer"></div>');
+        var $cancel = $('<button type="button" class="app-modal-btn secondary">取消</button>');
+        var $ok = $('<button type="button" class="app-modal-btn primary">确定</button>');
+        function close(val) {
+            $mask.remove();
+            resolve(val);
+        }
+        $cancel.on('click', function () { close(false); });
+        $ok.on('click', function () { close(true); });
+        $mask.on('click', function (e) {
+            if (e.target === this) { close(false); }
+        });
+        $footer.append($cancel).append($ok);
+        $box.append($footer);
+        $mask.append($box);
+        $('body').append($mask);
+    });
+}

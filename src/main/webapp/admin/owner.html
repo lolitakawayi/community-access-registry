@@ -118,7 +118,7 @@
                     + '</tr>';
             });
             $('#tbody').html(html);
-        }).catch(function (err) { alert((err && err.message) || '加载失败'); });
+        }).catch(function (err) { appAlert((err && err.message) || '加载失败', 'error'); });
     }
 
     function resetForm() {
@@ -146,19 +146,19 @@
         var name = $('#name').val().trim();
         var idCard = $('#idCard').val().trim();
         var buildingId = $('#buildingId').val();
-        if (!name || !idCard) { alert('请填写业主姓名与身份证号'); return; }
-        if (!buildingId) { alert('请选择所属楼栋'); return; }
+        if (!name || !idCard) { appAlert('请填写业主姓名与身份证号', 'warning'); return; }
+        if (!buildingId) { appAlert('请选择所属楼栋', 'warning'); return; }
         if (editingId == null) {
             http.post('/admin/owner', { action: 'add', name: name, idCard: idCard, buildingId: buildingId }).then(function (res) {
-                alert(res.message); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { alert((err && err.message) || '新增失败'); });
+                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
+            }).catch(function (err) { appAlert((err && err.message) || '新增失败', 'error'); });
         } else {
             http.post('/admin/owner', {
                 action: 'update', id: editingId, name: name, idCard: idCard, buildingId: buildingId,
                 phone: $('#phone').val(), roomNo: $('#roomNo').val(), password: $('#password').val()
             }).then(function (res) {
-                alert(res.message); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { alert((err && err.message) || '修改失败'); });
+                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
+            }).catch(function (err) { appAlert((err && err.message) || '修改失败', 'error'); });
         }
     });
 
@@ -183,10 +183,12 @@
 
     $('#tbody').on('click', '[data-del]', function () {
         var id = $(this).data('id');
-        if (!confirm('确定删除该业主吗？')) return;
-        http.post('/admin/owner', { action: 'delete', id: id }).then(function (res) {
-            alert(res.message); loadList($('#keyword').val());
-        }).catch(function (err) { alert((err && err.message) || '删除失败'); });
+        appConfirm('确定删除该业主吗？删除后将无法恢复。').then(function (ok) {
+            if (!ok) return;
+            http.post('/admin/owner', { action: 'delete', id: id }).then(function (res) {
+                appAlert(res.message, 'success'); loadList($('#keyword').val());
+            }).catch(function (err) { appAlert((err && err.message) || '删除失败', 'error'); });
+        });
     });
 
     function escapeHtml(s) {

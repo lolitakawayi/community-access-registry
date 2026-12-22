@@ -87,7 +87,7 @@
             });
             $('#tbody').html(html);
         }).catch(function (err) {
-            alert((err && err.message) || '加载失败');
+            appAlert((err && err.message) || '加载失败', 'error');
         });
     }
 
@@ -102,15 +102,15 @@
     $('#btnSave').on('click', function () {
         var name = $('#name').val().trim();
         var code = $('#code').val().trim();
-        if (!name || !code) { alert('请填写楼栋名称与编号'); return; }
+        if (!name || !code) { appAlert('请填写楼栋名称与编号', 'warning'); return; }
         if (editingId == null) {
             http.post('/admin/building', { action: 'add', name: name, code: code }).then(function (res) {
-                alert(res.message); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { alert((err && err.message) || '新增失败'); });
+                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
+            }).catch(function (err) { appAlert((err && err.message) || '新增失败', 'error'); });
         } else {
             http.post('/admin/building', { action: 'update', id: editingId, name: name, code: code }).then(function (res) {
-                alert(res.message); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { alert((err && err.message) || '修改失败'); });
+                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
+            }).catch(function (err) { appAlert((err && err.message) || '修改失败', 'error'); });
         }
     });
 
@@ -130,10 +130,12 @@
 
     $('#tbody').on('click', '[data-del]', function () {
         var id = $(this).data('id');
-        if (!confirm('确定删除该楼栋吗？')) return;
-        http.post('/admin/building', { action: 'delete', id: id }).then(function (res) {
-            alert(res.message); loadList($('#keyword').val());
-        }).catch(function (err) { alert((err && err.message) || '删除失败'); });
+        appConfirm('确定删除该楼栋吗？删除后将无法恢复。').then(function (ok) {
+            if (!ok) return;
+            http.post('/admin/building', { action: 'delete', id: id }).then(function (res) {
+                appAlert(res.message, 'success'); loadList($('#keyword').val());
+            }).catch(function (err) { appAlert((err && err.message) || '删除失败', 'error'); });
+        });
     });
 
     function escapeHtml(s) {
