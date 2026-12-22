@@ -66,6 +66,9 @@ public class OwnerDao extends BaseDao {
         if (v instanceof Number) {
             return ((Number) v).intValue();
         }
+        if (v instanceof Boolean) {
+            return ((Boolean) v) ? 1 : 0;
+        }
         return Integer.valueOf(v.toString());
     }
 }
