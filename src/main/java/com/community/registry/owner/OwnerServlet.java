@@ -85,6 +85,18 @@ public class OwnerServlet extends BaseServlet {
             writeJson(resp, JsonResult.fail("手机号、门牌号、进入密码不能为空"));
             return;
         }
+        if (!isMobile(phone.trim())) {
+            writeJson(resp, JsonResult.fail("手机号格式不正确，请输入11位手机号"));
+            return;
+        }
+        if (!isSixDigitPassword(password)) {
+            writeJson(resp, JsonResult.fail("进入密码需为6位数字"));
+            return;
+        }
+        if (roomNo.trim().length() > 50) {
+            writeJson(resp, JsonResult.fail("门牌号长度不能超过50个字符"));
+            return;
+        }
         Long bid = toLong(buildingId);
         if (bid == null) {
             writeJson(resp, JsonResult.fail("楼栋信息不正确"));
@@ -106,6 +118,14 @@ public class OwnerServlet extends BaseServlet {
 
     private static boolean isEmpty(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    private static boolean isMobile(String s) {
+        return s != null && s.matches("1[3-9]\\d{9}");
+    }
+
+    private static boolean isSixDigitPassword(String s) {
+        return s != null && s.matches("\\d{6}");
     }
 
     private static Long toLong(String s) {
