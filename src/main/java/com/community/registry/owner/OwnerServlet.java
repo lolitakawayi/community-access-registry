@@ -66,10 +66,6 @@ public class OwnerServlet extends BaseServlet {
             writeJson(resp, JsonResult.fail("验证失败，请检查姓名、身份证号和楼栋信息"));
             return;
         }
-        if (owner.getConfirmed() != null && owner.getConfirmed() == 1) {
-            writeJson(resp, JsonResult.fail("该业主信息已确认，无需重复修改"));
-            return;
-        }
         owner.setPassword(null);
         writeJson(resp, JsonResult.ok(owner));
     }
@@ -99,15 +95,12 @@ public class OwnerServlet extends BaseServlet {
             writeJson(resp, JsonResult.fail("身份验证失败，无法修改信息"));
             return;
         }
-        if (owner.getConfirmed() != null && owner.getConfirmed() == 1) {
-            writeJson(resp, JsonResult.fail("该业主信息已确认，不能重复修改"));
-            return;
-        }
+        boolean alreadyConfirmed = owner.getConfirmed() != null && owner.getConfirmed() == 1;
         int rows = ownerDao.confirm(owner.getId(), phone.trim(), roomNo.trim(), password);
         if (rows > 0) {
-            writeJson(resp, JsonResult.ok("信息确认成功"));
+            writeJson(resp, JsonResult.ok(alreadyConfirmed ? "信息修改成功" : "信息确认成功"));
         } else {
-            writeJson(resp, JsonResult.fail("信息确认失败，请稍后重试"));
+            writeJson(resp, JsonResult.fail("信息修改失败，请稍后重试"));
         }
     }
 
