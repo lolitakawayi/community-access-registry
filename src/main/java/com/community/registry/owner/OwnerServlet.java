@@ -77,12 +77,13 @@ public class OwnerServlet extends BaseServlet {
         String phone = req.getParameter("phone");
         String roomNo = req.getParameter("roomNo");
         String password = req.getParameter("password");
+        String confirmPassword = req.getParameter("confirmPassword");
         if (isEmpty(name) || isEmpty(idCard) || isEmpty(buildingId)) {
             writeJson(resp, JsonResult.fail("姓名、身份证号、楼栋信息不能为空"));
             return;
         }
-        if (isEmpty(phone) || isEmpty(roomNo) || isEmpty(password)) {
-            writeJson(resp, JsonResult.fail("手机号、门牌号、进入密码不能为空"));
+        if (isEmpty(phone) || isEmpty(roomNo) || isEmpty(password) || isEmpty(confirmPassword)) {
+            writeJson(resp, JsonResult.fail("手机号、门牌号、进入密码、确认密码不能为空"));
             return;
         }
         if (!isMobile(phone.trim())) {
@@ -91,6 +92,10 @@ public class OwnerServlet extends BaseServlet {
         }
         if (!isSixDigitPassword(password)) {
             writeJson(resp, JsonResult.fail("进入密码需为6位数字"));
+            return;
+        }
+        if (!password.equals(confirmPassword)) {
+            writeJson(resp, JsonResult.fail("两次输入的密码不一致，请重新确认"));
             return;
         }
         if (roomNo.trim().length() > 50) {
