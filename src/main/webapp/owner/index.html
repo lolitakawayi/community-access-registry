@@ -53,8 +53,12 @@
             <input type="text" id="confirmRoomNo" placeholder="请输入门牌号">
         </div>
         <div class="form-item">
-            <label for="confirmPassword">进入密码</label>
-            <input type="password" id="confirmPassword" placeholder="请设置进入小区的密码">
+            <label for="confirmPassword">请设置进出密码</label>
+            <input type="password" id="confirmPassword" placeholder="请设置进出小区的密码">
+        </div>
+        <div class="form-item">
+            <label for="rePassword">确认密码</label>
+            <input type="password" id="rePassword" placeholder="请再次输入进出密码">
         </div>
         <button id="btnConfirm" type="button">确认修改</button>
         <button id="btnBack" type="button" style="margin-top:10px;background:#909399;">返回重新验证</button>
@@ -113,6 +117,7 @@
             $('#confirmPhone').val(o.phone || '');
             $('#confirmRoomNo').val(o.roomNo || '');
             $('#confirmPassword').val('');
+            $('#rePassword').val('');
             $('#verifyPanel').hide();
             $('#confirmPanel').show();
             $('#msg').text('身份验证通过，请修改手机号、门牌号和进入密码');
@@ -126,8 +131,13 @@
         var phone = $('#confirmPhone').val().trim();
         var roomNo = $('#confirmRoomNo').val().trim();
         var password = $('#confirmPassword').val();
-        if (!phone || !roomNo || !password) {
+        var rePassword = $('#rePassword').val();
+        if (!phone || !roomNo || !password || !rePassword) {
             $('#msg').text('请完整填写手机号、门牌号和进入密码');
+            return;
+        }
+        if (password !== rePassword) {
+            $('#msg').text('两次输入的密码不一致，请重新确认');
             return;
         }
         http.post('/owner/api/confirm', formParams({
@@ -136,10 +146,10 @@
             buildingId: buildingId,
             phone: phone,
             roomNo: roomNo,
-            password: password
+            password: password,
+            confirmPassword: rePassword
         })).then(function (res) {
-            $('#msg').text(res.message || '信息确认成功');
-            $('#btnConfirm').prop('disabled', true);
+            window.location.href = 'success.html';
         }).catch(function (err) {
             $('#msg').text(err.message || '信息确认失败');
         });
