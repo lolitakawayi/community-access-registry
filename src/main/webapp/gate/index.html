@@ -60,6 +60,7 @@
 
     <button id="btnEnter" type="button">进入登记</button>
     <button id="btnLeave" type="button" style="margin-top:10px;background:#67c23a;">离开登记</button>
+    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
     <p id="msg" class="msg"></p>
 </div>
 
@@ -130,6 +131,7 @@
 
         $('#btnEnter').on('click', function () { submit('enter'); });
         $('#btnLeave').on('click', function () { submit('leave'); });
+        $('#btnExit').on('click', function () { window.location.href = '../index.html'; });
     });
 </script>
 </body>

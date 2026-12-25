@@ -44,6 +44,8 @@
         <p id="pwdText" style="font-size:32px;font-weight:700;letter-spacing:4px;color:#67c23a;margin:8px 0;"></p>
         <p class="hint">请在来访时间范围内使用，超出时间范围后密码自动失效</p>
     </div>
+
+    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
@@ -91,6 +93,10 @@
         }).catch(function (err) {
             $('#msg').text(err.message || '登记失败');
         });
+    });
+
+    $('#btnExit').on('click', function () {
+        window.location.href = '../index.html';
     });
 </script>
 </body>

@@ -65,6 +65,7 @@
     </div>
 
     <p id="msg" class="msg"></p>
+    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
@@ -161,6 +162,10 @@
         $('#verifyPanel').show();
         $('#msg').text('');
         $('#btnConfirm').prop('disabled', false);
+    });
+
+    $('#btnExit').on('click', function () {
+        window.location.href = '../index.html';
     });
 
     loadBuildings();
