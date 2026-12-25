@@ -108,7 +108,7 @@
                 html += '<tr><td>' + escapeHtml(v.name) + '</td>'
                     + '<td>' + escapeHtml(v.reason) + '</td>'
                     + '<td><span class="badge">' + escapeHtml(v.category || '未分类') + '</span></td>'
-                    + '<td>' + (v.visit_start || '') + ' ~ ' + (v.visit_end || '') + '</td></tr>';
+                    + '<td>' + (v.enter_time || '') + ' ~ ' + (v.leave_time || '') + '</td></tr>';
             });
             $('#visitorBody').html(html);
         });

@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.sql.Timestamp;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,7 @@ import java.util.Map;
 /**
  * 独立门禁进出登记接口（R5-2 / R5-3）。
  * 业主：姓名 + 密码（须已完成确认，未确认前初始密码不可用）
- * 非业主：只输入访客密码（须在有效期内）
+ * 非业主：只输入访客密码
  */
 @WebServlet(urlPatterns = "/gate/access")
 public class GateServlet extends BaseServlet {
@@ -94,17 +93,6 @@ public class GateServlet extends BaseServlet {
                     writeJson(resp, JsonResult.fail("访客密码不存在"));
                     return;
                 }
-                Timestamp now = new Timestamp(System.currentTimeMillis());
-                Timestamp start = toTimestamp(visitor.get("visit_start"));
-                Timestamp end = toTimestamp(visitor.get("visit_end"));
-                if (start != null && now.before(start)) {
-                    writeJson(resp, JsonResult.fail("访客密码尚未到生效时间"));
-                    return;
-                }
-                if (end != null && now.after(end)) {
-                    writeJson(resp, JsonResult.fail("访客密码已过期"));
-                    return;
-                }
                 personName = String.valueOf(visitor.get("name"));
                 idCard = String.valueOf(visitor.get("id_card"));
                 phone = visitor.get("phone") == null ? null : String.valueOf(visitor.get("phone"));
@@ -144,27 +132,6 @@ public class GateServlet extends BaseServlet {
         data.put("action", action);
         data.put("doorOpened", true);
         return data;
-    }
-
-    private static Timestamp toTimestamp(Object v) {
-        if (v == null) {
-            return null;
-        }
-        if (v instanceof Timestamp) {
-            return (Timestamp) v;
-        }
-        if (v instanceof java.time.LocalDateTime) {
-            return Timestamp.valueOf((java.time.LocalDateTime) v);
-        }
-        if (v instanceof java.util.Date) {
-            return new Timestamp(((java.util.Date) v).getTime());
-        }
-        String s = String.valueOf(v).trim();
-        try {
-            return Timestamp.valueOf(s);
-        } catch (IllegalArgumentException e) {
-            return Timestamp.valueOf(java.time.LocalDateTime.parse(s));
-        }
     }
 
     private static boolean truthy(Object v) {
