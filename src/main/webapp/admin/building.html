@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>楼栋信息管理</title>
-    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/common.css?v=20261225">
     <style>
         .page { max-width: 960px; margin: 24px auto; padding: 0 24px; }
         .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
@@ -62,7 +65,7 @@
 </div>
 
 <!-- 编辑楼栋弹窗（独立于新增表单） -->
-<div class="form-modal-mask" id="editMask" style="display:none;">
+<div class="form-modal-mask" id="editMask">
     <div class="form-modal">
         <div class="form-modal-header">
             <span class="form-modal-title">编辑楼栋</span>
@@ -136,11 +139,11 @@
         $('#editId').val($tr.data('id'));
         $('#editName').val($tr.data('name'));
         $('#editCode').val($tr.data('code'));
-        $('#editMask').show();
+        $('#editMask').addClass('show');
     }
 
     function closeEdit() {
-        $('#editMask').hide();
+        $('#editMask').removeClass('show');
     }
 
     $('#tbody').on('click', '[data-edit]', function () {
