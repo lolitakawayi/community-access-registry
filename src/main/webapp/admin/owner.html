@@ -28,8 +28,7 @@
 
 <div class="page">
     <div class="panel">
-        <h2 id="formTitle">新增业主</h2>
-        <input type="hidden" id="id">
+        <h2>新增业主</h2>
         <div class="row">
             <div class="form-item">
                 <label for="name">业主姓名</label>
@@ -42,18 +41,6 @@
             <div class="form-item">
                 <label for="buildingId">所属楼栋</label>
                 <select id="buildingId"></select>
-            </div>
-            <div class="form-item" id="phoneItem" style="display:none;">
-                <label for="phone">手机号</label>
-                <input type="text" id="phone" placeholder="留空则不修改">
-            </div>
-            <div class="form-item" id="roomItem" style="display:none;">
-                <label for="roomNo">门牌号</label>
-                <input type="text" id="roomNo" placeholder="留空则不修改">
-            </div>
-            <div class="form-item" id="pwdItem" style="display:none;">
-                <label for="password">进入密码</label>
-                <input type="text" id="password" placeholder="留空则不修改">
             </div>
             <button id="btnSave" type="button">保存</button>
             <button id="btnReset" type="button" style="background:#909399;">重置</button>
@@ -78,13 +65,52 @@
     </div>
 </div>
 
+<!-- 编辑业主弹窗（独立于新增表单） -->
+<div class="form-modal-mask" id="editMask" style="display:none;">
+    <div class="form-modal">
+        <div class="form-modal-header">
+            <span class="form-modal-title">编辑业主</span>
+            <button type="button" class="form-modal-close" id="editClose" aria-label="关闭">&times;</button>
+        </div>
+        <div class="form-modal-body">
+            <input type="hidden" id="editId">
+            <div class="form-item">
+                <label for="editName">业主姓名</label>
+                <input type="text" id="editName" placeholder="如：张三">
+            </div>
+            <div class="form-item">
+                <label for="editIdCard">身份证号</label>
+                <input type="text" id="editIdCard" placeholder="18 位身份证号">
+            </div>
+            <div class="form-item">
+                <label for="editBuildingId">所属楼栋</label>
+                <select id="editBuildingId"></select>
+            </div>
+            <div class="form-item">
+                <label for="editPhone">手机号</label>
+                <input type="text" id="editPhone" placeholder="留空则不修改">
+            </div>
+            <div class="form-item">
+                <label for="editRoomNo">门牌号</label>
+                <input type="text" id="editRoomNo" placeholder="留空则不修改">
+            </div>
+            <div class="form-item">
+                <label for="editPassword">进入密码</label>
+                <input type="text" id="editPassword" placeholder="留空则不修改">
+            </div>
+        </div>
+        <div class="form-modal-footer">
+            <button type="button" class="app-modal-btn secondary" id="editCancel">取消</button>
+            <button type="button" class="app-modal-btn primary" id="editSave">保存</button>
+        </div>
+    </div>
+</div>
+
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
-    var editingId = null;
-
-    function loadBuildings(selectedId) {
+    function loadBuildings() {
         http.get('/admin/owner', { action: 'buildings' }).then(function (res) {
             var buildings = res.data || [];
             var html = '<option value="">请选择楼栋</option>';
@@ -92,8 +118,8 @@
                 html += '<option value="' + b.id + '">' + escapeHtml(b.building_name) + '（' + escapeHtml(b.building_code) + '）</option>';
             });
             $('#buildingId').html(html);
-            if (selectedId != null) { $('#buildingId').val(selectedId); }
-        });
+            $('#editBuildingId').html(html);
+        }).catch(function (err) { appAlert((err && err.message) || '楼栋加载失败', 'error'); });
     }
 
     function loadList(keyword) {
@@ -104,17 +130,23 @@
                 html = '<tr><td colspan="9" class="empty">暂无数据</td></tr>';
             }
             rows.forEach(function (o) {
-                html += '<tr data-building="' + (o.building_id == null ? '' : o.building_id) + '">'
+                html += '<tr data-id="' + o.id + '"'
+                    + ' data-name="' + attr(o.name) + '"'
+                    + ' data-idcard="' + attr(o.id_card) + '"'
+                    + ' data-phone="' + attr(o.phone) + '"'
+                    + ' data-room="' + attr(o.room_no) + '"'
+                    + ' data-password="' + attr(o.password) + '"'
+                    + ' data-building="' + (o.building_id == null ? '' : o.building_id) + '">'
                     + '<td>' + o.id + '</td>'
                     + '<td>' + escapeHtml(o.name) + '</td>'
                     + '<td>' + escapeHtml(o.id_card) + '</td>'
-                    + '<td>' + (o.phone || '') + '</td>'
-                    + '<td>' + escapeHtml(o.building_name || '') + '</td>'
-                    + '<td>' + (o.room_no || '') + '</td>'
-                    + '<td>' + (o.password || '') + '</td>'
+                    + '<td>' + escapeHtml(o.phone) + '</td>'
+                    + '<td>' + escapeHtml(o.building_name) + '</td>'
+                    + '<td>' + escapeHtml(o.room_no) + '</td>'
+                    + '<td>' + escapeHtml(o.password) + '</td>'
                     + '<td>' + (o.confirmed == 1 ? '已确认' : '未确认') + '</td>'
-                    + '<td><a class="link" data-edit data-id="' + o.id + '">编辑</a>'
-                    + '<a class="link danger" data-del data-id="' + o.id + '">删除</a></td>'
+                    + '<td><a class="link" data-edit>编辑</a>'
+                    + '<a class="link danger" data-del>删除</a></td>'
                     + '</tr>';
             });
             $('#tbody').html(html);
@@ -122,24 +154,9 @@
     }
 
     function resetForm() {
-        editingId = null;
-        $('#id').val('');
         $('#name').val('');
         $('#idCard').val('');
-        $('#phone').val('');
-        $('#roomNo').val('');
-        $('#password').val('');
         $('#buildingId').val('');
-        $('#phoneItem,#roomItem,#pwdItem').hide();
-        $('#formTitle').text('新增业主');
-    }
-
-    function setEditMode(showExtra) {
-        if (showExtra) {
-            $('#phoneItem,#roomItem,#pwdItem').show();
-        } else {
-            $('#phoneItem,#roomItem,#pwdItem').hide();
-        }
     }
 
     $('#btnSave').on('click', function () {
@@ -148,41 +165,54 @@
         var buildingId = $('#buildingId').val();
         if (!name || !idCard) { appAlert('请填写业主姓名与身份证号', 'warning'); return; }
         if (!buildingId) { appAlert('请选择所属楼栋', 'warning'); return; }
-        if (editingId == null) {
-            http.post('/admin/owner', { action: 'add', name: name, idCard: idCard, buildingId: buildingId }).then(function (res) {
-                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { appAlert((err && err.message) || '新增失败', 'error'); });
-        } else {
-            http.post('/admin/owner', {
-                action: 'update', id: editingId, name: name, idCard: idCard, buildingId: buildingId,
-                phone: $('#phone').val(), roomNo: $('#roomNo').val(), password: $('#password').val()
-            }).then(function (res) {
-                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { appAlert((err && err.message) || '修改失败', 'error'); });
-        }
+        http.post('/admin/owner', { action: 'add', name: name, idCard: idCard, buildingId: buildingId }).then(function (res) {
+            appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
+        }).catch(function (err) { appAlert((err && err.message) || '新增失败', 'error'); });
     });
 
     $('#btnReset').on('click', resetForm);
     $('#btnSearch').on('click', function () { loadList($('#keyword').val()); });
 
+    function openEdit($tr) {
+        $('#editId').val($tr.data('id'));
+        $('#editName').val($tr.data('name'));
+        $('#editIdCard').val($tr.data('idcard'));
+        $('#editBuildingId').val($tr.data('building'));
+        $('#editPhone').val($tr.data('phone'));
+        $('#editRoomNo').val($tr.data('room'));
+        $('#editPassword').val($tr.data('password'));
+        $('#editMask').show();
+    }
+
+    function closeEdit() {
+        $('#editMask').hide();
+    }
+
     $('#tbody').on('click', '[data-edit]', function () {
-        var $tr = $(this).closest('tr');
-        var tds = $tr.find('td');
-        editingId = $(this).data('id');
-        $('#id').val(editingId);
-        $('#name').val(tds.eq(1).text());
-        $('#idCard').val(tds.eq(2).text());
-        // 直接通过楼栋 ID 定位，避免同名楼栋定位错误
-        $('#buildingId').val($tr.data('building'));
-        $('#phone').val(tds.eq(3).text());
-        $('#roomNo').val(tds.eq(5).text());
-        $('#password').val(tds.eq(6).text());
-        setEditMode(true);
-        $('#formTitle').text('编辑业主（ID ' + editingId + '）');
+        openEdit($(this).closest('tr'));
+    });
+
+    $('#editSave').on('click', function () {
+        var name = $('#editName').val().trim();
+        var idCard = $('#editIdCard').val().trim();
+        var buildingId = $('#editBuildingId').val();
+        if (!name || !idCard) { appAlert('请填写业主姓名与身份证号', 'warning'); return; }
+        if (!buildingId) { appAlert('请选择所属楼栋', 'warning'); return; }
+        http.post('/admin/owner', {
+            action: 'update', id: $('#editId').val(), name: name, idCard: idCard, buildingId: buildingId,
+            phone: $('#editPhone').val(), roomNo: $('#editRoomNo').val(), password: $('#editPassword').val()
+        }).then(function (res) {
+            appAlert(res.message, 'success'); closeEdit(); loadList($('#keyword').val());
+        }).catch(function (err) { appAlert((err && err.message) || '修改失败', 'error'); });
+    });
+
+    $('#editClose, #editCancel').on('click', closeEdit);
+    $('#editMask').on('click', function (e) {
+        if (e.target === this) { closeEdit(); }
     });
 
     $('#tbody').on('click', '[data-del]', function () {
-        var id = $(this).data('id');
+        var id = $(this).closest('tr').data('id');
         appConfirm('确定删除该业主吗？删除后将无法恢复。').then(function (ok) {
             if (!ok) return;
             http.post('/admin/owner', { action: 'delete', id: id }).then(function (res) {
@@ -195,6 +225,10 @@
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
+    }
+
+    function attr(s) {
+        return escapeHtml(s);
     }
 
     loadBuildings();
