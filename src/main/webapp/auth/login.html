@@ -3,41 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>管理员登录</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .login-box button:focus-visible, .login-box input:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        .login-box button:disabled { opacity: .65; cursor: not-allowed; }
-        .login-box .msg { min-height: 21px; }
-    </style>
+    <title>管理员登录 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
-<div class="login-box">
-    <h2>管理员登录</h2>
-    <form id="loginForm">
-        <div class="form-item">
-            <label for="username">账号</label>
-            <input type="text" id="username" name="username" placeholder="请输入管理员账号" autocomplete="off">
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
         </div>
-        <div class="form-item">
-            <label for="password">密码</label>
-            <input type="password" id="password" name="password" placeholder="请输入密码">
-        </div>
-        <div class="form-item">
-            <label for="usbKey">优盾（优盘）</label>
-            <input type="file" id="usbKey" accept=".txt,.key">
-            <p class="hint">选择优盘中的 usbkey.txt 文件，用优盘模拟优盾验证管理员身份</p>
-        </div>
-        <button type="submit" id="loginBtn">登录</button>
-    </form>
-    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
-    <p id="msg" class="msg"></p>
-    <p class="hint" style="margin-top:12px;">测试账号 admin / admin123，优盾文件 usbkey.txt 位于项目根目录</p>
+    </div>
+</div>
+
+<div class="portal">
+    <header class="portal-top">
+        <a class="brand" href="../index.html" aria-label="返回澜庭社区首页">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="portal-top-note">智慧社区 · 安心通行</span>
+    </header>
+
+    <div class="portal-layout">
+        <aside class="portal-visual portal-visual--login" aria-hidden="true">
+            <div class="pv-art">
+                <span class="pv-disc"></span>
+                <span class="pv-ring"></span>
+                <span class="pv-square"></span>
+                <span class="pv-tri"></span>
+                <span class="pv-dots"></span>
+                <span class="pv-bars"></span>
+            </div>
+            <div class="pv-top">
+                <div class="brand brand--light">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+                </div>
+                <span class="pv-tag">ADMIN ACCESS</span>
+            </div>
+            <div class="pv-stage">
+                <div class="pv-emblem emblem-shield">
+                    <span class="es-back"></span>
+                    <span class="es-body"></span>
+                    <span class="es-key"></span>
+                    <span class="es-disc"></span>
+                    <span class="es-diamond"></span>
+                </div>
+            </div>
+            <div class="pv-copy">
+                <p class="pv-eyebrow">LANTING · MANAGEMENT</p>
+                <h2 class="pv-title">守护社区<br>始于每一次验证</h2>
+                <p class="pv-text">以严谨的身份校验，守护住户资料与通行数据的安全。</p>
+                <ul class="pv-points">
+                    <li>身份校验</li>
+                    <li>安全接入</li>
+                    <li>有序管理</li>
+                </ul>
+            </div>
+            <span class="pv-watermark">ADMIN</span>
+        </aside>
+
+        <section class="portal-content" aria-labelledby="loginTitle">
+            <div class="form-head">
+                <p class="eyebrow">ADMINISTRATOR ACCESS</p>
+                <h1 id="loginTitle">管理员登录</h1>
+                <p class="form-sub">请验证管理员身份，进入社区管理控制台。</p>
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-item">
+                    <label for="username">管理员账号</label>
+                    <input type="text" id="username" name="username" placeholder="请输入管理员账号" autocomplete="username">
+                </div>
+                <div class="form-item">
+                    <label for="password">登录密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入登录密码" autocomplete="current-password">
+                </div>
+                <div class="form-item">
+                    <label for="usbKey">优盾验证</label>
+                    <label class="file-drop" id="usbDrop" for="usbKey">
+                        <span class="file-drop-icon" aria-hidden="true"></span>
+                        <span class="file-drop-body">
+                            <span class="file-drop-title" id="usbFileName">选择优盾文件</span>
+                            <span class="file-drop-hint" id="usbFileHint">点击选取优盾设备中的密钥文件</span>
+                        </span>
+                        <span class="file-drop-action" aria-hidden="true">浏览</span>
+                        <input class="file-input" type="file" id="usbKey" name="usbKey" accept=".txt,.key">
+                    </label>
+                    <p class="hint">请插入管理员优盾，并选择其中的密钥文件完成身份验证。</p>
+                </div>
+
+                <button type="submit" id="loginBtn" class="btn btn-primary btn-lg btn-block">登录管理后台</button>
+            </form>
+
+            <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+            <button id="btnExit" type="button" class="btn btn-ghost btn-block" style="margin-top: 10px;">返回首页</button>
+        </section>
+    </div>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     $(function () {
         var pending = false;
@@ -60,6 +133,12 @@
             return true;
         }
         $('#username, #password, #usbKey').on('input change', checkReady);
+        $('#usbKey').on('change', function () {
+            var file = this.files && this.files[0];
+            $('#usbDrop').toggleClass('has-file', !!file);
+            $('#usbFileName').text(file ? file.name : '选择优盾文件');
+            $('#usbFileHint').text(file ? '已选择优盾文件，点击可重新选择' : '点击选取优盾设备中的密钥文件');
+        });
         checkReady();
 
         $('#loginForm').on('submit', function (e) {
@@ -68,7 +147,7 @@
 
             var file = $('#usbKey')[0].files[0];
             if (!file) {
-                $('#msg').css('color', '#f56c6c').text('请选择优盾文件（优盘中的 usbkey.txt）');
+                $('#msg').css('color', '#cf3f57').text('请选择优盾文件');
                 return;
             }
             var username = $('#username').val().trim();
@@ -76,7 +155,7 @@
             var currentId = ++attemptId;
             pending = true;
             checkReady();
-            $('#msg').css('color', '#e6a23c').text('正在读取并验证账号、密码与优盾…');
+            $('#msg').css('color', '#a8661b').text('正在读取并验证账号、密码与优盾…');
 
             var reader = new FileReader();
             reader.onload = function () {
@@ -92,47 +171,47 @@
                         pending = false;
                         redirecting = true;
                         checkReady();
-                        $('#msg').css('color', '#67c23a').text('登录成功，正在进入后台…');
+                        $('#msg').css('color', '#0c7d6b').text('登录成功，正在进入管理控制台…');
                         setTimeout(function () {
                             if (!redirecting) { return; }
                             try {
-                                window.location.href = '../admin/index.html';
+                                appNavigate('../admin/index.html');
                             } catch (navErr) {
                                 redirecting = false;
                                 pending = false;
                                 checkReady();
-                                $('#msg').css('color', '#f56c6c').text('登录成功，但页面跳转未完成，请重新登录');
+                                $('#msg').css('color', '#cf3f57').text('登录成功，但页面跳转未完成，请重新登录');
                             }
-                        }, 600);
+                        }, 520);
                     } catch (renderErr) {
                         redirecting = false;
                         pending = false;
                         try { checkReady(); } catch (e) { $('#loginBtn').prop('disabled', false).attr('aria-busy', 'false'); }
-                        $('#msg').css('color', '#f56c6c').text('登录状态显示失败，请重试');
+                        $('#msg').css('color', '#cf3f57').text('登录状态显示失败，请重试');
                     }
                 }, function (err) {
                     if (!finishAttempt(currentId)) { return; }
-                    $('#msg').css('color', '#f56c6c').text((err && err.message) || '登录失败，请重试');
+                    $('#msg').css('color', '#cf3f57').text((err && err.message) || '登录失败，请重试');
                 });
             };
             reader.onerror = function () {
                 if (!finishAttempt(currentId)) { return; }
-                $('#msg').css('color', '#f56c6c').text('读取优盾文件失败，请重新选择');
+                $('#msg').css('color', '#cf3f57').text('读取优盾文件失败，请重新选择');
             };
             reader.onabort = function () {
                 if (!finishAttempt(currentId)) { return; }
-                $('#msg').css('color', '#f56c6c').text('读取优盾文件已取消，请重新选择');
+                $('#msg').css('color', '#cf3f57').text('读取优盾文件已取消，请重新选择');
             };
             try {
                 reader.readAsText(file);
             } catch (err) {
                 if (!finishAttempt(currentId)) { return; }
-                $('#msg').css('color', '#f56c6c').text('读取优盾文件失败，请重新选择');
+                $('#msg').css('color', '#cf3f57').text('读取优盾文件失败，请重新选择');
             }
         });
 
         $('#btnExit').on('click', function () {
-            window.location.href = '../index.html';
+            appNavigate('../index.html');
         });
     });
 </script>

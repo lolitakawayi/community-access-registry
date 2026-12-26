@@ -39,7 +39,7 @@ public class LoginServlet extends BaseServlet {
             return;
         }
         if (isBlank(usbKey)) {
-            writeJson(resp, JsonResult.fail("请选择优盾文件（优盘中的 usbkey.txt）"));
+            writeJson(resp, JsonResult.fail("请选择优盾文件"));
             return;
         }
 
@@ -59,7 +59,7 @@ public class LoginServlet extends BaseServlet {
             }
 
             if (!usbKeyMatches(usbKey, storedUsbKey)) {
-                writeJson(resp, JsonResult.fail("优盾校验失败：优盘文件内容不正确"));
+                writeJson(resp, JsonResult.fail("优盾校验失败，请确认已选择正确的密钥文件"));
                 return;
             }
 

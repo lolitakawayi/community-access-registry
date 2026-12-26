@@ -3,141 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小区进出人员状态查询 · 后台管理</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .query-wrap {
-            max-width: 1200px;
-            margin: 24px auto;
-            padding: 0 20px;
-        }
-        .query-card {
-            background: #fff;
-            border-radius: 10px;
-            padding: 22px 24px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-            margin-bottom: 18px;
-        }
-        .query-card h2 {
-            margin-bottom: 16px;
-            font-size: 19px;
-        }
-        .filter-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr 1fr;
-            gap: 16px;
-        }
-        .filter-grid .form-item {
-            margin-bottom: 0;
-        }
-        .filter-grid input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #dcdfe6;
-            border-radius: 6px;
-            font-size: 14px;
-            outline: none;
-        }
-        .filter-grid input:focus {
-            border-color: #409eff;
-        }
-        .actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 18px;
-        }
-        .actions button {
-            width: auto;
-            padding: 9px 22px;
-        }
-        .actions .secondary {
-            background: #fff;
-            color: #409eff;
-            border: 1px solid #b3d8ff;
-        }
-        .actions .secondary:hover {
-            background: #ecf5ff;
-        }
-        .result-card {
-            background: #fff;
-            border-radius: 10px;
-            padding: 20px 24px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-        }
-        .result-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            margin-bottom: 12px;
-        }
-        .result-head h3 {
-            font-size: 17px;
-            color: #1f2d3d;
-        }
-        .result-head span {
-            font-size: 13px;
-            color: #8492a6;
-        }
-        .table-scroll {
-            overflow-x: auto;
-        }
-        .actions { flex-wrap: wrap; }
-        .actions button:focus-visible, .topbar a:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        .actions button:disabled { opacity: .6; cursor: not-allowed; }
-        #tbody.pending { opacity: .65; }
-        #hint, #summary { overflow-wrap: anywhere; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 10px 10px;
-            border-bottom: 1px solid #ebeef5;
-            text-align: left;
-            white-space: nowrap;
-        }
-        th {
-            background: #f5f7fa;
-            color: #5e6d82;
-            font-weight: 600;
-        }
-        tr:hover td {
-            background: #f9fbfd;
-        }
-        td.empty {
-            text-align: center;
-            color: #a0aec0;
-            padding: 34px 0;
-        }
-        .badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 12px;
-        }
-        .badge.owner { background: #ecf5ff; color: #2d6cdf; }
-        .badge.visitor { background: #fdf6ec; color: #b88230; }
-        .topbar a { color: #9ecbff; text-decoration: none; margin-left: 14px; }
-        .topbar a:hover { text-decoration: underline; }
-        @media (max-width: 760px) {
-            .filter-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    <title>进出记录查询 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
+        </div>
+    </div>
+</div>
+
 <header class="topbar">
-    <span>小区进出人员登记信息管理系统 · 进出状态查询</span>
-    <span><span id="who"></span><a href="../admin/index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
+    <div class="topbar-left">
+        <a class="brand" href="../admin/index.html" aria-label="返回管理控制台">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-title">进出查询</span>
+    </div>
+    <div class="topbar-right">
+        <span id="who" class="who"></span>
+        <a class="topbar-link" href="../admin/index.html"><span aria-hidden="true">←</span>返回后台</a>
+        <a class="topbar-link topbar-link--ghost" href="#" id="logout">退出登录</a>
+    </div>
 </header>
 
-<main class="query-wrap">
-    <section class="query-card">
-        <h2>进出记录查询</h2>
+<main class="page query-page">
+    <section class="page-head" aria-labelledby="pageTitle">
+        <div class="page-head-copy">
+            <p class="eyebrow">ACCESS RECORDS</p>
+            <h1 id="pageTitle">进出记录</h1>
+            <p class="page-head-desc">按姓名与时间检索通行轨迹，快速掌握社区进出动态。</p>
+        </div>
+        <div class="head-art" aria-hidden="true">
+            <i class="ha-ring"></i><i class="ha-disc"></i><i class="ha-square"></i><i class="ha-tri"></i>
+        </div>
+    </section>
+
+    <section class="panel query-filter" aria-labelledby="filterTitle">
+        <div class="panel-head">
+            <div>
+                <p class="panel-kicker">SEARCH RECORDS</p>
+                <h2 id="filterTitle">进出记录查询</h2>
+                <p class="panel-desc">按姓名与进入时间定位通行记录，支持将查询结果导出为表格。</p>
+            </div>
+            <span class="panel-mark" aria-hidden="true"></span>
+        </div>
+
         <div class="filter-grid">
             <div class="form-item">
                 <label for="name">姓名（模糊查询）</label>
-                <input type="text" id="name" placeholder="输入姓名中的字，如：张">
+                <input type="text" id="name" placeholder="输入姓名中的字，如：张" autocomplete="off">
             </div>
             <div class="form-item">
                 <label for="start">进入时间（起）</label>
@@ -148,21 +72,25 @@
                 <input type="datetime-local" id="end">
             </div>
         </div>
-        <div class="actions">
-            <button type="button" id="searchBtn">查询</button>
-            <button type="button" id="exportBtn" class="secondary">导出 Excel</button>
-            <button type="button" id="resetBtn" class="secondary">重置</button>
+
+        <div class="query-actions">
+            <button type="button" id="searchBtn" class="btn btn-primary">查询</button>
+            <button type="button" id="exportBtn" class="btn btn-secondary">导出 Excel</button>
+            <button type="button" id="resetBtn" class="btn btn-ghost">重置</button>
+            <p class="hint" id="hint">支持按姓名、进入时间或两者组合查询；查询完成后可将结果导出为 Excel 表格。</p>
         </div>
-        <p class="hint" id="hint">支持三种查询方式：按进入时间范围、按姓名模糊、姓名 + 时间范围组合；查询后可将结果导出为 Excel。</p>
     </section>
 
-    <section class="result-card">
+    <section class="panel result-panel" aria-labelledby="resultTitle" style="margin-top: 22px;">
         <div class="result-head">
-            <h3>查询结果</h3>
-            <span id="summary">尚未查询</span>
+            <div>
+                <p class="panel-kicker">RESULTS</p>
+                <h3 id="resultTitle">查询结果</h3>
+            </div>
+            <span id="summary" class="result-summary">尚未查询</span>
         </div>
         <div class="table-scroll">
-            <table>
+            <table style="min-width: 980px;">
                 <thead>
                 <tr>
                     <th>序号</th>
@@ -184,7 +112,7 @@
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     $(function () {
         var lastParams = null;
@@ -269,7 +197,7 @@
         var searchPending = false;
         var exportPending = false;
 
-        var DEFAULT_HINT = '支持三种查询方式：按进入时间范围、按姓名模糊、姓名 + 时间范围组合；查询后可将结果导出为 Excel。';
+        var DEFAULT_HINT = '支持按姓名、进入时间或两者组合查询；查询完成后可将结果导出为 Excel 表格。';
 
         // 每个按钮独立收敛，前一个 DOM 写入失败不阻断其余按钮或业务状态。
         function syncButtons() {
@@ -297,11 +225,11 @@
             try {
                 params = getParams();
             } catch (readErr) {
-                setHint('#f56c6c', '查询条件读取失败，请重试');
+                setHint('#cf3f57', '查询条件读取失败，请重试');
                 return;
             }
             if (params.start && params.end && params.start > params.end) {
-                setHint('#f56c6c', '开始时间不能晚于结束时间');
+                setHint('#cf3f57', '开始时间不能晚于结束时间');
                 return;
             }
             var currentId = ++searchId;
@@ -313,7 +241,7 @@
             setBusy('true');
             setSummary('查询中…');
             syncButtons();
-            setHint('#99a5b5', '正在查询…');
+            setHint('#647895', '正在查询…');
             function isCurrent() { return currentId === searchId && searchPending; }
             function searchFail(err) {
                 if (!isCurrent()) { return; }
@@ -321,7 +249,7 @@
                 lastParams = null;
                 clearResult('查询失败，请重新查询');
                 setSummary('查询未完成');
-                setHint('#f56c6c', errText(err, '查询失败，请重试'));
+                setHint('#cf3f57', errText(err, '查询失败，请重试'));
                 syncButtons();
             }
             function searchDone(res) {
@@ -336,7 +264,7 @@
                     lastParams = null;
                     setBusy('false');
                     setSummary('查询未完成');
-                    setHint('#f56c6c', '查询结果显示失败，请重试');
+                    setHint('#cf3f57', '查询结果显示失败，请重试');
                     syncButtons();
                     return;
                 }
@@ -346,7 +274,7 @@
                 try {
                     setBusy('false');
                     setSummary('共 ' + records.length + ' 条记录');
-                    setHint('#67c23a', '查询完成');
+                    setHint('#0c7d6b', '查询完成');
                 } finally {
                     syncButtons();
                 }
@@ -361,19 +289,19 @@
         function exportExcel() {
             if (exportPending || searchPending) { return; }
             if (!lastParams) {
-                setHint('#e6a23c', '请先点击「查询」，再导出查询结果');
+                setHint('#a8661b', '请先点击「查询」，再导出查询结果');
                 return;
             }
             var currentId = ++exportId;
             var params = lastParams;
             exportPending = true;
             syncButtons();
-            setHint('#99a5b5', '正在生成 Excel…');
+            setHint('#647895', '正在生成 Excel…');
             function isCurrent() { return currentId === exportId && exportPending; }
             function exportFail(err) {
                 if (!isCurrent()) { return; }
                 exportPending = false;
-                setHint('#f56c6c', errText(err, '导出失败，请重试'));
+                setHint('#cf3f57', errText(err, '导出失败，请重试'));
                 syncButtons();
             }
             function exportDone(resp) {
@@ -410,7 +338,7 @@
                     return;
                 }
                 exportPending = false;
-                setHint('#67c23a', 'Excel 已导出');
+                setHint('#0c7d6b', 'Excel 已导出');
                 syncButtons();
                 // 每个导出只撤销自己的 URL；定时器创建失败时立即释放，避免遗留对象 URL。
                 try {
@@ -441,7 +369,7 @@
             try { $('#end').val(''); } catch (e) { /* DOM unavailable */ }
             clearResult('输入查询条件后点击「查询」');
             setSummary('尚未查询');
-            setHint('#99a5b5', DEFAULT_HINT);
+            setHint('#647895', DEFAULT_HINT);
             syncButtons();
         });
         syncButtons();
@@ -464,10 +392,10 @@
 
         function goLogin() {
             if (!logoutPending) { return; }
-            try { window.location.href = '../auth/login.html'; } catch (e) {
+            try { appNavigate('../auth/login.html'); } catch (e) {
                 logoutPending = false;
                 try { $('#logout').attr('aria-busy', 'false'); } catch (domErr) { /* DOM unavailable */ }
-                setHint('#f56c6c', '退出登录跳转失败，请重试');
+                setHint('#cf3f57', '退出登录跳转失败，请重试');
             }
         }
         $('#logout').on('click', function (e) {

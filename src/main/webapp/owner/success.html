@@ -3,75 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>业主信息修改成功</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .success-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-        .success-dialog {
-            width: 360px;
-            background: #fff;
-            border-radius: 10px;
-            padding: 36px 28px;
-            text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-        }
-        .success-icon {
-            width: 56px;
-            height: 56px;
-            margin: 0 auto 16px;
-            border-radius: 50%;
-            background: #67c23a;
-            position: relative;
-        }
-        .success-icon::after {
-            content: '';
-            position: absolute;
-            left: 20px;
-            top: 12px;
-            width: 16px;
-            height: 28px;
-            border: solid #fff;
-            border-width: 0 4px 4px 0;
-            transform: rotate(45deg);
-        }
-        .success-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #1f2d3d;
-            margin-bottom: 8px;
-        }
-        .success-desc {
-            font-size: 14px;
-            color: #8492a6;
-            margin-bottom: 24px;
-        }
-    </style>
+    <title>修改成功 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
-<div class="success-overlay">
-    <div class="success-dialog">
-        <div class="success-icon"></div>
-        <p class="success-title">恭喜业主，修改成功</p>
-        <p class="success-desc">您的手机号、门牌号和进入密码已更新。</p>
-        <button id="btnHome" type="button">返回首页</button>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
+        </div>
     </div>
 </div>
 
+<main class="success-stage">
+    <span class="success-blob" aria-hidden="true"></span>
+    <span class="success-orbit" aria-hidden="true"></span>
+    <span class="success-tri" aria-hidden="true"></span>
+    <span class="success-diamond" aria-hidden="true"></span>
+
+    <section class="success-card" aria-labelledby="successTitle">
+        <div class="success-badge" aria-hidden="true"><span class="success-badge-disc"></span></div>
+        <p class="success-eyebrow">PROFILE UPDATED</p>
+        <h1 class="success-title" id="successTitle">恭喜业主，修改成功</h1>
+        <p class="success-desc">您的手机号、门牌号和进入密码已更新。<br>愿每一次归家，都从容如初。</p>
+        <button id="btnHome" type="button" class="btn btn-primary btn-lg">返回首页</button>
+    </section>
+</main>
+
+<script src="../js/lib/jquery.min.js"></script>
+<script src="../js/lib/axios.min.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
-    document.getElementById('btnHome').onclick = function () {
-        window.location.href = '../index.html';
-    };
+    $(function () {
+        $('#btnHome').on('click', function () {
+            appNavigate('../index.html');
+        });
+    });
 </script>
 </body>
 </html>

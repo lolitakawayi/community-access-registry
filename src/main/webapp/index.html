@@ -3,34 +3,493 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小区进出人员登记信息管理系统</title>
-    <link rel="stylesheet" href="css/common.css">
+    <title>澜庭社区 · 智慧通行</title>
+    <meta name="description" content="小区进出人员登记信息管理系统：面向高端社区的业主、访客与通行一体化服务门户。">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="css/common.css?v=20261226">
+    <style>
+        .landing-body { background: #f6f9ff; }
+        .landing { position: relative; z-index: 1; overflow: hidden; }
+        .landing-nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 24px;
+            width: 100%; max-width: 1280px; margin: 0 auto;
+            padding: 24px clamp(20px, 4vw, 56px);
+        }
+        .landing-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
+        .landing-links a {
+            position: relative; padding: 6px 0; color: var(--ink-soft);
+            font-size: 13.5px; font-weight: 500; letter-spacing: 0.06em; white-space: nowrap;
+            transition: color 0.25s var(--ease);
+        }
+        .landing-links a::after {
+            content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 2px;
+            border-radius: 2px; background: var(--blue-600); transform: translateX(-50%);
+            transition: width 0.35s var(--ease);
+        }
+        .landing-links a:hover { color: var(--blue-700); }
+        .landing-links a:hover::after { width: 100%; }
+        .nav-cta {
+            display: inline-flex; align-items: center; gap: 10px; flex: none;
+            min-height: 42px; padding: 0 8px 0 18px; border-radius: 999px;
+            background: var(--navy); color: #fff; font-size: 13px; font-weight: 600;
+            letter-spacing: 0.06em; white-space: nowrap;
+            box-shadow: 0 14px 26px -18px rgba(7, 31, 79, 0.7);
+            transition: background 0.3s var(--ease), transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease);
+        }
+        .nav-cta:hover { background: var(--blue-700); color: #fff; transform: translateY(-2px); box-shadow: 0 18px 28px -18px rgba(15, 68, 196, 0.7); }
+        .nav-cta-arrow {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.14);
+            font-size: 14px; line-height: 1; transition: transform 0.35s var(--ease-spring), background 0.3s var(--ease);
+        }
+        .nav-cta:hover .nav-cta-arrow { background: #fff; color: var(--blue-700); transform: rotate(45deg); }
+
+        .hero {
+            display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+            align-items: center; gap: clamp(20px, 4vw, 64px);
+            width: 100%; max-width: 1280px; margin: 0 auto;
+            min-height: clamp(600px, calc(100vh - 96px), 780px);
+            padding: clamp(24px, 3.6vh, 48px) clamp(20px, 4vw, 56px) clamp(48px, 7vh, 86px);
+        }
+        .hero-copy { position: relative; z-index: 2; min-width: 0; }
+        .hero h1 {
+            margin: 0; color: var(--ink);
+            font-family: var(--font-serif); font-weight: 700;
+            font-size: clamp(58px, 7vw, 102px); line-height: 1.1; letter-spacing: 0.07em;
+        }
+        .hero h1 em { position: relative; display: inline-block; font-style: normal; color: var(--blue-600); }
+        .hero h1 em::after {
+            content: ""; display: inline-block; width: 0.14em; height: 0.14em; margin-left: 0.1em;
+            border-radius: 0.02em; background: var(--blue-600); transform: rotate(45deg) translateY(-0.12em);
+            animation: heroDiamond 5s ease-in-out infinite alternate;
+        }
+        .hero-product {
+            margin: 28px 0 0; padding-left: 18px; border-left: 3px solid var(--blue-600);
+            color: var(--ink-soft); font-size: clamp(16px, 1.5vw, 20px); font-weight: 600;
+            letter-spacing: 0.2em; line-height: 1.55;
+        }
+        .hero-lede {
+            max-width: 480px; margin: 20px 0 34px; color: var(--muted);
+            font-size: 15px; line-height: 1.95; letter-spacing: 0.02em;
+        }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+        .hero-actions .btn { min-width: 168px; }
+        .btn-arrow { display: inline-block; transition: transform 0.35s var(--ease-spring); }
+        .btn:hover .btn-arrow { transform: translateX(5px); }
+        .hero-signature {
+            display: flex; align-items: center; gap: 12px; margin-top: 38px;
+            color: var(--ink-mute); font-family: var(--font-num); font-size: 10.5px;
+            font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+        }
+        .hero-signature::before { content: ""; width: 34px; height: 1px; background: var(--blue-300); }
+        .hero-signature i { width: 6px; height: 6px; background: var(--blue-600); transform: rotate(45deg); }
+
+        .hero-art { position: relative; min-width: 0; }
+        .art-stage {
+            position: relative; isolation: isolate; width: min(100%, 570px); aspect-ratio: 1 / 1.04;
+            margin-left: auto;
+        }
+        .art-stage::before {
+            content: ""; position: absolute; z-index: -3; left: 6%; top: 5%; width: 78%; height: 86%;
+            border-radius: 58px; background: #e8f1ff; transform: rotate(-7deg);
+        }
+        .art-stage::after {
+            content: ""; position: absolute; z-index: -2; left: 1%; bottom: 4%; width: 128px; height: 128px;
+            border-radius: 50%; border: 1px solid rgba(21, 84, 224, 0.16);
+        }
+        .art-shape { position: absolute; display: block; }
+        .art-disc {
+            right: 0; top: 1%; width: 64%; aspect-ratio: 1; z-index: 0; border-radius: 50%;
+            background: var(--blue-600); animation: artFloat 11s ease-in-out infinite alternate;
+        }
+        .art-disc::before {
+            content: ""; position: absolute; inset: 13%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .art-disc::after {
+            content: ""; position: absolute; left: 16%; bottom: 14%; width: 56px; height: 56px;
+            border-radius: 50%; background: #3f7ff2;
+        }
+        .art-ring {
+            left: -3%; top: 18%; width: 74%; aspect-ratio: 1; z-index: -1; border-radius: 50%;
+            border: 1px solid rgba(21, 84, 224, 0.22); animation: artSpin 38s linear infinite;
+        }
+        .art-ring::after {
+            content: ""; position: absolute; left: 15%; top: 8%; width: 14px; height: 14px;
+            border-radius: 50%; background: var(--blue-500);
+        }
+        .art-ring--2 {
+            left: auto; right: -8%; top: 44%; width: 42%; z-index: 4;
+            border-color: rgba(255, 255, 255, 0.36); animation: artSpin 46s linear infinite reverse;
+        }
+        .art-ring--2::after { background: #fff; left: auto; right: 17%; top: 5%; }
+        .art-tri {
+            left: 10%; top: 8%; width: 24%; aspect-ratio: 1; z-index: 2;
+            background: #6ea3f7; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+            animation: artDrift 13s ease-in-out infinite alternate;
+        }
+        .art-arch {
+            left: 25%; bottom: 4%; width: 37%; height: 62%; z-index: 3; overflow: hidden;
+            border-radius: 999px 999px 30px 30px; background: var(--navy);
+            box-shadow: 0 42px 64px -30px rgba(7, 31, 79, 0.48);
+            animation: artFloat 14s -4s ease-in-out infinite alternate;
+        }
+        .art-arch::before {
+            content: ""; position: absolute; left: 50%; bottom: 10%; width: 46%; height: 66%;
+            border-radius: 999px 999px 12px 12px; background: #cfe2ff; transform: translateX(-50%);
+        }
+        .art-arch::after {
+            content: ""; position: absolute; left: 50%; bottom: 10%; width: 20%; height: 44%;
+            border-radius: 999px 999px 6px 6px; background: #9ec3ff; transform: translateX(-50%);
+        }
+        .art-arch i {
+            position: absolute; z-index: 2; left: 50%; top: 52%; width: 22px; height: 22px;
+            border-radius: 4px; background: #fff; transform: translateX(-50%) rotate(45deg);
+            animation: artPulse 6s ease-in-out infinite alternate;
+        }
+        .art-square {
+            right: 10%; bottom: 13%; width: 26%; aspect-ratio: 1; z-index: 2;
+            border-radius: 24px; background: #a8c8ff;
+            animation: artTumble 17s ease-in-out infinite alternate;
+        }
+        .art-square::after {
+            content: ""; position: absolute; left: 18%; top: 18%; width: 26%; height: 26%;
+            border-radius: 50%; background: var(--blue-700);
+        }
+        .art-diamond {
+            left: 56%; top: 5%; width: 42px; height: 42px; z-index: 2; border-radius: 6px;
+            background: #fff; transform: rotate(45deg);
+            animation: artTumble 15s -3s ease-in-out infinite alternate;
+        }
+        .art-dots {
+            left: 5%; bottom: 16%; width: 104px; height: 64px; z-index: -1;
+            background-image: radial-gradient(rgba(21, 84, 224, 0.3) 1.7px, transparent 1.9px);
+            background-size: 16px 16px;
+        }
+        .art-bars {
+            position: absolute; left: 19%; bottom: 2%; z-index: 2;
+            display: flex; align-items: flex-end; gap: 9px;
+        }
+        .art-bars i { display: block; width: 10px; border-radius: 99px 99px 2px 2px; background: var(--blue-300); }
+        .art-bars i:nth-child(1) { height: 72px; background: #cfe0ff; }
+        .art-bars i:nth-child(2) { height: 104px; background: var(--blue-400); }
+        .art-bars i:nth-child(3) { height: 56px; background: #e4eeff; }
+        .art-chip {
+            position: absolute; z-index: 5; display: flex; align-items: center; gap: 11px;
+            padding: 11px 16px 11px 12px; border: 1px solid rgba(255, 255, 255, 0.86);
+            border-radius: 18px; background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 24px 46px -24px rgba(7, 31, 79, 0.36);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+            animation: artFloat 8s -2s ease-in-out infinite alternate;
+        }
+        .art-chip--top { left: 1%; top: 15%; }
+        .art-chip--bottom { right: 0; bottom: 21%; animation-delay: -5s; }
+        .chip-mark {
+            position: relative; width: 30px; height: 30px; flex: none; overflow: hidden;
+            border-radius: 10px 3px 10px 3px; background: var(--blue-600);
+        }
+        .chip-mark::before {
+            content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px;
+            border-radius: 2px; background: #fff; transform: translate(-50%, -50%) rotate(45deg);
+        }
+        .chip-mark--ring { background: var(--navy); }
+        .chip-mark--ring::before { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: transparent; transform: translate(-50%, -50%); }
+        .art-chip b { display: block; color: var(--ink); font-family: var(--font-serif); font-size: 14px; font-weight: 700; letter-spacing: 0.12em; line-height: 1.3; white-space: nowrap; }
+        .art-chip small { display: block; margin-top: 2px; color: var(--muted); font-family: var(--font-num); font-size: 8px; font-weight: 600; letter-spacing: 0.2em; line-height: 1.3; white-space: nowrap; }
+
+        @keyframes artFloat { from { transform: translateY(-13px); } to { transform: translateY(15px); } }
+        @keyframes artDrift { from { transform: translate3d(-8px, -10px, 0) rotate(-4deg); } to { transform: translate3d(12px, 14px, 0) rotate(6deg); } }
+        @keyframes artTumble { from { transform: translateY(-10px) rotate(18deg); } to { transform: translateY(16px) rotate(48deg); } }
+        @keyframes artSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes artPulse { from { transform: translateX(-50%) rotate(45deg) scale(0.86); opacity: 0.7; } to { transform: translateX(-50%) rotate(45deg) scale(1.08); opacity: 1; } }
+        @keyframes heroDiamond { from { transform: rotate(45deg) translateY(-0.12em) scale(0.86); opacity: 0.65; } to { transform: rotate(45deg) translateY(-0.12em) scale(1.1); opacity: 1; } }
+
+        .services {
+            width: 100%; max-width: 1280px; margin: 0 auto;
+            padding: 0 clamp(20px, 4vw, 56px) clamp(56px, 8vh, 96px);
+        }
+        .services-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+        .services-head h2 {
+            margin: 0; color: var(--ink); font-family: var(--font-serif);
+            font-size: clamp(30px, 3.4vw, 44px); font-weight: 700; letter-spacing: 0.08em; line-height: 1.3;
+        }
+        .services-head > p { max-width: 360px; margin: 0 0 4px; color: var(--muted); font-size: 14px; line-height: 1.9; }
+        .service-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+        .service-card {
+            position: relative; display: flex; flex-direction: column; justify-content: space-between;
+            min-width: 0; min-height: 230px; padding: 26px 28px; overflow: hidden; isolation: isolate;
+            border: 1px solid rgba(15, 50, 120, 0.08); border-radius: 26px; background: #fff;
+            color: var(--ink); text-decoration: none; box-shadow: var(--shadow-card);
+            transition: transform 0.5s var(--ease-spring), box-shadow 0.5s var(--ease), border-color 0.3s var(--ease), background 0.4s var(--ease);
+        }
+        .service-card:hover {
+            transform: translateY(-6px); color: var(--ink); border-color: rgba(21, 84, 224, 0.2);
+            box-shadow: var(--shadow-card-hover);
+        }
+        .service-card--admin {
+            grid-column: span 6; grid-row: span 2; min-height: 478px; padding: 32px 34px;
+            border-color: transparent; background: var(--navy); color: #fff;
+            box-shadow: 0 42px 84px -44px rgba(6, 28, 74, 0.56);
+        }
+        .service-card--admin:hover { color: #fff; border-color: transparent; }
+        .service-card--owner { grid-column: span 3; }
+        .service-card--visitor { grid-column: span 3; background: #fbfdff; }
+        .service-card--gate { grid-column: span 6; }
+
+        .service-card:not(.service-card--admin)::before {
+            content: ""; position: absolute; z-index: -1; right: -68px; top: -72px; width: 160px; height: 160px;
+            border-radius: 50%; background: var(--blue-50);
+            transition: transform 0.65s var(--ease-spring), background 0.4s var(--ease);
+        }
+        .service-card:not(.service-card--admin):hover::before { transform: scale(1.25) translate(-10px, 12px); background: #e2edff; }
+        .service-card--admin::before {
+            content: ""; position: absolute; z-index: -2; right: -112px; top: -104px; width: 356px; height: 356px;
+            border-radius: 50%; background: var(--blue-600); transition: transform 0.7s var(--ease-spring);
+        }
+        .service-card--admin::after {
+            content: ""; position: absolute; z-index: -2; right: 74px; bottom: -92px; width: 164px; height: 164px;
+            border-radius: 28px; background: #3f7ff2; opacity: 0.9; transform: rotate(24deg);
+            transition: transform 0.7s var(--ease-spring);
+        }
+        .service-card--admin:hover::before { transform: scale(1.07) translate(-10px, 10px); }
+        .service-card--admin:hover::after { transform: rotate(40deg) translateY(-14px); }
+
+        .service-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+        .service-num { color: var(--blue-500); font-family: var(--font-num); font-size: 12px; font-weight: 600; letter-spacing: 0.18em; line-height: 1.4; }
+        .service-card--admin .service-num { color: #a9c8ff; }
+        .service-icon {
+            position: relative; width: 54px; height: 54px; flex: none; overflow: hidden;
+            border-radius: 17px 6px 17px 6px; background: var(--blue-600);
+            box-shadow: 0 14px 24px -14px rgba(21, 84, 224, 0.62);
+            transition: transform 0.55s var(--ease-spring);
+        }
+        .service-card:hover .service-icon { transform: translateY(-4px) rotate(-5deg); }
+        .service-icon::before, .service-icon::after { content: ""; position: absolute; display: block; }
+        .service-icon--admin { background: #fff; box-shadow: 0 16px 28px -14px rgba(4, 19, 54, 0.5); }
+        .service-icon--admin::before { left: 20px; top: 20px; width: 14px; height: 14px; border-radius: 3px; background: var(--blue-700); transform: rotate(45deg); }
+        .service-icon--admin::after { right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--blue-300); }
+        .service-icon--owner::before { left: 12px; bottom: 11px; width: 30px; height: 30px; border-radius: 16px 16px 4px 4px; background: #fff; }
+        .service-icon--owner::after { left: 23px; bottom: 11px; width: 8px; height: 16px; border-radius: 6px 6px 0 0; background: var(--blue-600); }
+        .service-icon--visitor { background: var(--navy); box-shadow: 0 14px 24px -14px rgba(7, 31, 79, 0.62); }
+        .service-icon--visitor::before { left: 14px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+        .service-icon--visitor::after { left: 13px; bottom: 12px; width: 26px; height: 13px; border-radius: 999px; background: #9ec3ff; }
+        .service-icon--gate { background: #6ea3f7; }
+        .service-icon--gate::before { left: 15px; bottom: 11px; width: 24px; height: 32px; border-radius: 14px 14px 4px 4px; background: var(--navy); }
+        .service-icon--gate::after { right: 6px; top: 6px; width: 9px; height: 9px; border-radius: 2px; background: #fff; transform: rotate(45deg); }
+        .service-body { margin-top: 28px; }
+        .service-card--admin .service-body { margin-top: auto; padding-top: 38px; max-width: 430px; }
+        .service-en { margin: 0 0 7px; color: var(--blue-500); font-family: var(--font-num); font-size: 10px; font-weight: 600; letter-spacing: 0.24em; line-height: 1.4; }
+        .service-card--admin .service-en { color: #a9c8ff; }
+        .service-body h3 {
+            margin: 0 0 9px; color: var(--ink); font-family: var(--font-serif);
+            font-size: clamp(23px, 2.3vw, 30px); font-weight: 700; letter-spacing: 0.08em; line-height: 1.35;
+        }
+        .service-card--admin .service-body h3 { color: #fff; font-size: clamp(32px, 3.6vw, 46px); letter-spacing: 0.1em; }
+        .service-desc { max-width: 390px; margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+        .service-card--admin .service-desc { max-width: 400px; color: rgba(255, 255, 255, 0.76); font-size: 14.5px; line-height: 1.9; }
+        .service-go {
+            position: absolute; right: 24px; bottom: 22px; display: inline-flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px; border-radius: 50%; background: var(--blue-50); color: var(--blue-700);
+            font-size: 18px; line-height: 1;
+            transition: transform 0.4s var(--ease-spring), background 0.3s var(--ease), color 0.3s var(--ease);
+        }
+        .service-card:hover .service-go { background: var(--blue-600); color: #fff; transform: translate(3px, -3px); }
+        .service-card--admin .service-go { background: rgba(255, 255, 255, 0.14); color: #fff; }
+        .service-card--admin:hover .service-go { background: #fff; color: var(--blue-700); }
+        .service-card:not(.service-card--admin) .service-desc { padding-right: 26px; }
+
+        .landing-footer {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px;
+            width: 100%; max-width: 1280px; margin: 0 auto;
+            padding: 26px clamp(20px, 4vw, 56px) 34px; border-top: 1px solid var(--line);
+            color: var(--muted); font-size: 12px; letter-spacing: 0.04em;
+        }
+        .landing-footer-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-soft); font-family: var(--font-serif); font-size: 15px; font-weight: 700; letter-spacing: 0.14em; }
+        .landing-footer-brand::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--blue-600); transform: rotate(45deg); }
+        .landing-footer p { margin: 0; }
+
+        @media (max-width: 1020px) {
+            .landing-links a:nth-child(1) { display: none; }
+            .hero { grid-template-columns: 1fr; gap: 34px; min-height: 0; padding-top: 22px; }
+            .hero-copy { max-width: 720px; }
+            .art-stage { width: min(82vw, 480px); margin: 0 auto; }
+            .services-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .services-head > p { max-width: 520px; }
+        }
+        @media (max-width: 820px) {
+            .service-card--admin { grid-column: span 12; grid-row: auto; min-height: 340px; }
+            .service-card--owner, .service-card--visitor { grid-column: span 6; }
+            .service-card--gate { grid-column: span 12; }
+            .service-card--admin .service-body { padding-top: 48px; }
+        }
+        @media (max-width: 640px) {
+            .landing-nav { padding: 16px 18px; gap: 12px; }
+            .landing-links { display: none; }
+            .landing-nav .brand-sub { display: block; }
+            .hero { padding: 18px 20px 48px; gap: 28px; }
+            .hero h1 { font-size: clamp(50px, 15vw, 68px); }
+            .hero-product { margin-top: 22px; font-size: 15px; letter-spacing: 0.14em; }
+            .hero-lede { margin: 16px 0 28px; font-size: 14px; }
+            .hero-actions .btn { flex: 1 1 140px; min-width: 0; padding: 0 18px; }
+            .hero-signature { margin-top: 28px; }
+            .art-stage { width: min(88vw, 390px); }
+            .art-chip { padding: 9px 12px 9px 9px; border-radius: 15px; }
+            .art-chip b { font-size: 12.5px; }
+            .chip-mark { width: 26px; height: 26px; }
+            .art-chip--top { left: -2%; top: 13%; }
+            .art-chip--bottom { right: -2%; bottom: 19%; }
+            .services { padding: 0 20px 56px; }
+            .service-card--owner, .service-card--visitor, .service-card--gate { grid-column: span 12; min-height: 218px; }
+            .service-card { padding: 24px; border-radius: 22px; }
+            .service-card--admin { padding: 28px 24px; min-height: 330px; }
+            .service-card--gate .service-desc { max-width: 260px; }
+            .landing-footer { padding: 22px 20px 28px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .art-stage * , .art-stage *::before, .art-stage *::after, .hero h1 em::after { animation: none !important; }
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-    <h1>小区进出人员登记信息管理系统</h1>
-    <p class="subtitle">第8组 · 计科2502 · Java高级程序设计大作业</p>
-
-    <div class="entry-grid">
-        <a class="entry-card" href="auth/login.html">
-            <div class="entry-title">管理员后台</div>
-            <div class="entry-desc">账号密码 + 优盾登录（R4-1）</div>
-        </a>
-        <a class="entry-card" href="owner/index.html">
-            <div class="entry-title">业主注册确认</div>
-            <div class="entry-desc">业主申请确认与修改（R2，阶段二开发）</div>
-        </a>
-        <a class="entry-card" href="visitor/index.html">
-            <div class="entry-title">访客来访登记</div>
-            <div class="entry-desc">访客登记生成 8 位密码（R3，阶段二开发）</div>
-        </a>
-        <a class="entry-card" href="gate/index.html">
-            <div class="entry-title">独立门禁入口</div>
-            <div class="entry-desc">业主 / 访客进出登记（R5）</div>
-        </a>
+<body class="landing-body">
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
+        </div>
     </div>
-
-    <p class="footnote">三入口分工（对应任务书 2.9）：管理员后台（尤哲希/牟山松）、业主门禁（张绪鑫/牟山松）、访客密码进出（牟山松）</p>
 </div>
+
+<div class="landing">
+    <header class="landing-nav">
+        <a class="brand" href="index.html" aria-label="澜庭社区 首页">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <nav class="landing-links" aria-label="页面导航">
+            <a href="#services">服务体系</a>
+            <a href="owner/index.html">业主服务</a>
+            <a href="visitor/index.html">访客登记</a>
+            <a href="gate/index.html">门禁通行</a>
+        </nav>
+        <a class="nav-cta" href="auth/login.html">
+            <span>管理入口</span><span class="nav-cta-arrow" aria-hidden="true">↗</span>
+        </a>
+    </header>
+
+    <main>
+        <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero-copy">
+                <p class="eyebrow">LANTING RESIDENCE · SMART ACCESS</p>
+                <h1 id="heroTitle">以秩序，<br><em>致从容。</em></h1>
+                <p class="hero-product">小区进出人员登记信息管理系统</p>
+                <p class="hero-lede">从归家的第一道门，到每一次到访的从容。以清晰、安全、优雅的通行秩序，守护社区的每一刻。</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="owner/index.html">业主服务 <span class="btn-arrow" aria-hidden="true">→</span></a>
+                    <a class="btn btn-secondary btn-lg" href="visitor/index.html">访客登记</a>
+                </div>
+                <p class="hero-signature"><i aria-hidden="true"></i> BLUE &amp; WHITE · ORDER &amp; ELEGANCE</p>
+            </div>
+
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-stage">
+                    <span class="art-shape art-ring"></span>
+                    <span class="art-shape art-ring art-ring--2"></span>
+                    <span class="art-shape art-disc"></span>
+                    <span class="art-shape art-dots"></span>
+                    <span class="art-shape art-tri"></span>
+                    <span class="art-shape art-square"></span>
+                    <span class="art-shape art-arch"><i></i></span>
+                    <span class="art-shape art-diamond"></span>
+                    <span class="art-bars"><i></i><i></i><i></i></span>
+                    <div class="art-chip art-chip--top">
+                        <span class="chip-mark"></span>
+                        <span><b>安心归家</b><small>SAFE ARRIVAL</small></span>
+                    </div>
+                    <div class="art-chip art-chip--bottom">
+                        <span class="chip-mark chip-mark--ring"></span>
+                        <span><b>从容到访</b><small>GRACEFUL VISIT</small></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="services" id="services" aria-labelledby="servicesTitle">
+            <div class="services-head">
+                <div>
+                    <p class="eyebrow">SERVICE PORTAL</p>
+                    <h2 id="servicesTitle">四重服务，一处从容</h2>
+                </div>
+                <p>从社区管理到每一次归家与到访，清晰有序，各得其所。</p>
+            </div>
+
+            <div class="service-grid">
+                <a class="service-card service-card--admin" href="auth/login.html">
+                    <div class="service-top">
+                        <span class="service-num">01 / MANAGEMENT</span>
+                        <span class="service-icon service-icon--admin" aria-hidden="true"></span>
+                    </div>
+                    <div class="service-body">
+                        <p class="service-en">ADMINISTRATION</p>
+                        <h3>管理控制台</h3>
+                        <p class="service-desc">楼栋、业主与通行数据的一体化管理，让社区运行井然有序。</p>
+                    </div>
+                    <span class="service-go" aria-hidden="true">→</span>
+                </a>
+
+                <a class="service-card service-card--owner" href="owner/index.html">
+                    <div class="service-top">
+                        <span class="service-num">02</span>
+                        <span class="service-icon service-icon--owner" aria-hidden="true"></span>
+                    </div>
+                    <div class="service-body">
+                        <p class="service-en">RESIDENT</p>
+                        <h3>业主服务</h3>
+                        <p class="service-desc">身份核验、资料确认与出入密码更新。</p>
+                    </div>
+                    <span class="service-go" aria-hidden="true">→</span>
+                </a>
+
+                <a class="service-card service-card--visitor" href="visitor/index.html">
+                    <div class="service-top">
+                        <span class="service-num">03</span>
+                        <span class="service-icon service-icon--visitor" aria-hidden="true"></span>
+                    </div>
+                    <div class="service-body">
+                        <p class="service-en">VISITOR</p>
+                        <h3>访客登记</h3>
+                        <p class="service-desc">登记到访信息，生成专属通行密码。</p>
+                    </div>
+                    <span class="service-go" aria-hidden="true">→</span>
+                </a>
+
+                <a class="service-card service-card--gate" href="gate/index.html">
+                    <div class="service-top">
+                        <span class="service-num">04 / GATE ACCESS</span>
+                        <span class="service-icon service-icon--gate" aria-hidden="true"></span>
+                    </div>
+                    <div class="service-body">
+                        <p class="service-en">ACCESS CONTROL</p>
+                        <h3>门禁通行</h3>
+                        <p class="service-desc">业主与访客进出登记，让每一次通行有迹可循。</p>
+                    </div>
+                    <span class="service-go" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <span class="landing-footer-brand">澜庭社区 · 智慧通行</span>
+        <p>小区进出人员登记信息管理系统</p>
+        <p>安心通行 · 从容归家</p>
+    </footer>
+</div>
+
+<script src="js/lib/jquery.min.js"></script>
+<script src="js/lib/axios.min.js"></script>
+<script src="js/common.js?v=20261226"></script>
 </body>
 </html>

@@ -3,45 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>访客来访登记</title>
-    <link rel="stylesheet" href="../css/common.css">
+    <title>访客来访登记 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
-<div class="gate-box" style="max-width:520px;">
-    <h2>访客来访登记</h2>
-    <p class="hint" style="margin-bottom:16px;">R3 · 录入访客信息，系统生成 8 位唯一密码（含大小写字母和数字）</p>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
+        </div>
+    </div>
+</div>
 
-    <div class="form-item">
-        <label for="visitorName">姓名</label>
-        <input type="text" id="visitorName" placeholder="请输入访客姓名">
-    </div>
-    <div class="form-item">
-        <label for="visitorIdCard">身份证号</label>
-        <input type="text" id="visitorIdCard" placeholder="请输入身份证号">
-    </div>
-    <div class="form-item">
-        <label for="visitorPhone">手机号</label>
-        <input type="text" id="visitorPhone" placeholder="请输入手机号">
-    </div>
-    <div class="form-item">
-        <label for="visitorReason">来访事由</label>
-        <input type="text" id="visitorReason" placeholder="如：探望父母、上门保洁、送快递、维修">
-    </div>
+<div class="portal">
+    <header class="portal-top">
+        <a class="brand" href="../index.html" aria-label="返回澜庭社区首页">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="portal-top-note">访客服务 · 从容到访</span>
+    </header>
 
-    <button id="btnRegister" type="button">登记并生成密码</button>
-    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    <div class="portal-layout">
+        <aside class="portal-visual portal-visual--visitor" aria-hidden="true">
+            <div class="pv-art">
+                <span class="pv-disc"></span>
+                <span class="pv-ring"></span>
+                <span class="pv-square"></span>
+                <span class="pv-tri"></span>
+                <span class="pv-dots"></span>
+                <span class="pv-bars"></span>
+            </div>
+            <div class="pv-top">
+                <div class="brand brand--light">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+                </div>
+                <span class="pv-tag">VISITOR PASS</span>
+            </div>
+            <div class="pv-stage">
+                <div class="pv-emblem emblem-pass">
+                    <span class="ep-ticket">
+                        <i class="ep-photo"></i>
+                        <i class="ep-line ep-line-1"></i>
+                        <i class="ep-line ep-line-2"></i>
+                        <i class="ep-line ep-line-3"></i>
+                        <i class="ep-code"></i>
+                    </span>
+                    <span class="ep-disc"></span>
+                    <span class="ep-diamond"></span>
+                </div>
+            </div>
+            <div class="pv-copy">
+                <p class="pv-eyebrow">LANTING · VISITOR</p>
+                <h2 class="pv-title">一次到访<br>一路从容</h2>
+                <p class="pv-text">登记到访信息，获取专属通行密码，抵达时即可从容通行。</p>
+                <ul class="pv-points">
+                    <li>到访登记</li>
+                    <li>专属密码</li>
+                    <li>有序通行</li>
+                </ul>
+            </div>
+            <span class="pv-watermark">VISITOR</span>
+        </aside>
 
-    <div id="result" role="status" aria-live="polite" style="display:none;margin-top:20px;text-align:center;">
-        <p style="color:#5e6d82;font-size:14px;">登记成功，您的访客密码为：</p>
-        <p id="pwdText" style="font-size:32px;font-weight:700;letter-spacing:4px;color:#67c23a;margin:8px 0;overflow-wrap:anywhere;"></p>
+        <section class="portal-content" aria-labelledby="visitorTitle">
+            <div class="form-head">
+                <p class="eyebrow">VISITOR REGISTRATION</p>
+                <h1 id="visitorTitle">访客来访登记</h1>
+                <p class="form-sub">请填写到访信息，我们将为您生成专属通行密码。</p>
+            </div>
+
+            <div class="field-grid">
+                <div class="form-item">
+                    <label for="visitorName">姓名</label>
+                    <input type="text" id="visitorName" placeholder="请输入访客姓名" autocomplete="name">
+                </div>
+                <div class="form-item">
+                    <label for="visitorPhone">手机号</label>
+                    <input type="tel" id="visitorPhone" placeholder="请输入手机号" autocomplete="tel">
+                </div>
+            </div>
+            <div class="form-item">
+                <label for="visitorIdCard">身份证号</label>
+                <input type="text" id="visitorIdCard" placeholder="请输入身份证号">
+            </div>
+            <div class="form-item">
+                <label for="visitorReason">来访事由</label>
+                <input type="text" id="visitorReason" placeholder="如：探望父母、上门保洁、送快递、维修">
+            </div>
+
+            <button id="btnRegister" type="button" class="btn btn-primary btn-lg btn-block">登记并生成密码</button>
+            <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+            <div id="result" class="pass-card" role="status" aria-live="polite" style="display:none;">
+                <div class="pass-head">
+                    <span class="pass-icon" aria-hidden="true"></span>
+                    <div>
+                        <p class="pass-eyebrow">VISITOR PASS</p>
+                        <p class="pass-title">登记成功，您的访客密码为</p>
+                    </div>
+                </div>
+                <div class="pass-code-row">
+                    <p id="pwdText" class="pass-code"></p>
+                    <button type="button" id="copyPwd" class="pass-copy">复制</button>
+                </div>
+                <p class="pass-note">请妥善保管密码，到访时在门禁处输入即可通行。</p>
+            </div>
+
+            <button id="btnExit" type="button" class="btn btn-ghost btn-block" style="margin-top: 12px;">返回首页</button>
+        </section>
     </div>
-
-    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     function formParams(obj) {
         var p = new URLSearchParams();
@@ -61,6 +143,7 @@
     function clearResult() {
         try { $('#result').hide(); } catch (e) { /* DOM unavailable */ }
         try { $('#pwdText').text(''); } catch (e) { /* DOM unavailable */ }
+        try { $('#copyPwd').text('复制'); } catch (e) { /* DOM unavailable */ }
     }
     // 任意 thenable 只通知一次；回调内或 DOM 的异常不转化为未处理拒绝。
     function requestThen(start, onSuccess, onFail) {
@@ -101,28 +184,28 @@
             reason = $('#visitorReason').val().trim();
         } catch (readErr) {
             try { $('#btnRegister').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
-            setMsg('#f56c6c', '登记信息读取失败，请重试');
+            setMsg('#cf3f57', '登记信息读取失败，请重试');
             return;
         }
 
         if (!name || !idCard || !phone || !reason) {
-            setMsg('#f56c6c', '请完整填写姓名、身份证号、手机号、来访事由');
+            setMsg('#cf3f57', '请完整填写姓名、身份证号、手机号、来访事由');
             return;
         }
 
         registering = true;
         try { $('#btnRegister').prop('disabled', true).attr('aria-busy', 'true'); } catch (e) { /* DOM unavailable */ }
-        setMsg('#e6a23c', '正在登记，请稍候…');
+        setMsg('#a8661b', '正在登记，请稍候…');
         function settle() {
             if (currentId !== registerId) { return false; }
             registering = false;
-            try { $('#btnRegister').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+            try { $('#btnRegister').prop('disabled', false).attr('aria-busy', 'false').removeAttr('aria-busy'); } catch (e) { /* DOM unavailable */ }
             return true;
         }
         function showFailure(err) {
             if (!settle()) { return; }
             clearResult();
-            setMsg('#f56c6c', errText(err, '登记失败，请重试'));
+            setMsg('#cf3f57', errText(err, '登记失败，请重试'));
         }
         var payload;
         try {
@@ -133,6 +216,7 @@
                     var data = res && res.data;
                     var pwd = data == null ? '' : String(data);
                     $('#pwdText').text(pwd);
+                    $('#copyPwd').text('复制');
                     $('#result').hide().show();
                     try { $('#msg').text(''); } catch (e) { /* password already visible */ }
                 } catch (renderErr) {
@@ -144,8 +228,38 @@
         }
     });
 
+    $('#copyPwd').on('click', function () {
+        var text = $('#pwdText').text();
+        if (!text) { return; }
+        function done() {
+            $('#copyPwd').text('已复制');
+            setTimeout(function () { $('#copyPwd').text('复制'); }, 1600);
+        }
+        function fallback() {
+            try {
+                var area = document.createElement('textarea');
+                area.value = text;
+                area.setAttribute('readonly', '');
+                area.style.position = 'fixed';
+                area.style.left = '-9999px';
+                document.body.appendChild(area);
+                area.select();
+                var ok = document.execCommand('copy');
+                document.body.removeChild(area);
+                if (ok) { done(); } else { $('#msg').css('color', '#a8661b').text('请手动选中密码进行复制'); }
+            } catch (e) {
+                $('#msg').css('color', '#a8661b').text('请手动选中密码进行复制');
+            }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+            fallback();
+        }
+    });
+
     $('#btnExit').on('click', function () {
-        try { window.location.href = '../index.html'; } catch (e) { setMsg('#f56c6c', '页面跳转失败，请重试'); }
+        try { appNavigate('../index.html'); } catch (e) { setMsg('#cf3f57', '页面跳转失败，请重试'); }
     });
 </script>
 </body>

@@ -3,103 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 功能</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .page { max-width: 1080px; margin: 24px auto; padding: 0 24px; }
-        .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-        .panel h2 { font-size: 17px; margin-bottom: 14px; }
-        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-        .row .form-item { flex: 1; min-width: 200px; margin-bottom: 0; }
-        .row button { width: auto; padding: 10px 22px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #eef0f3; }
-        th { color: #5e6d82; font-weight: 600; }
-        .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
-        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; background: #ecf5ff; color: #409eff; font-size: 12px; }
-        .chips a { display: inline-block; margin: 0 8px 8px 0; padding: 5px 12px; background: #f4f6f9; border-radius: 14px; color: #5e6d82; cursor: pointer; text-decoration: none; font-size: 13px; }
-        .chips a:hover { background: #e6f0ff; color: #409eff; }
-        .result-box { background: #f8fafc; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #5e6d82; overflow-wrap: anywhere; }
-        .table-scroll { overflow-x: auto; }
-        .pending { opacity: .65; }
-        button:disabled { opacity: .65; cursor: not-allowed; }
-        button:focus-visible, .chips a:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        @media (max-width: 600px) {
-            .page { padding: 0 12px; }
-            .panel { padding: 16px; }
-            .row .form-item { flex-basis: 100% !important; min-width: 0; }
-            .row button { flex: 1 1 auto; }
-        }
-    </style>
+    <title>智能分析 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
-<header class="topbar">
-    <span>AI 功能（R6）</span>
-    <span><span id="who"></span><a href="../admin/index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
-</header>
-
-<div class="page">
-    <!-- ==================== R6-1 来访事由自动归类 ==================== -->
-    <div class="panel">
-        <h2>来访事由自动归类（R6-1）</h2>
-        <div class="row">
-            <div class="form-item">
-                <label for="reason">来访事由</label>
-                <input type="text" id="reason" placeholder="如：上门维修厨房水管 / 送快递包裹 / 探望父母">
-            </div>
-            <button id="btnClassify" type="button">自动归类</button>
-            <button id="btnBackfill" type="button" style="background:#67c23a;">批量回填未归类记录</button>
-        </div>
-        <div class="result-box" id="classifyResult" style="display:none;"></div>
-        <div class="row" style="margin-top:16px;">
-            <div class="form-item" style="flex:0 0 300px;">
-                <h2 style="font-size:15px;">按类别统计</h2>
-                <table>
-                    <thead><tr><th>类别</th><th>数量</th></tr></thead>
-                    <tbody id="statBody"></tbody>
-                </table>
-            </div>
-            <div class="form-item">
-                <h2 style="font-size:15px;">访客事由归类明细</h2>
-                <table>
-                    <thead><tr><th>姓名</th><th>来访事由</th><th>归类</th><th>来访时间范围</th></tr></thead>
-                    <tbody id="visitorBody"></tbody>
-                </table>
-            </div>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
         </div>
     </div>
+</div>
 
-    <!-- ==================== R6-2 自然语言查询 ==================== -->
-    <div class="panel">
-        <h2>自然语言查询（R6-2）</h2>
-        <div class="row">
-            <div class="form-item">
-                <label for="q">自然语言查询语句</label>
-                <input type="text" id="q" placeholder="如：上周晚上8点后所有外来人员记录">
-            </div>
-            <button id="btnQuery" type="button">查询</button>
+<header class="topbar">
+    <div class="topbar-left">
+        <a class="brand" href="../admin/index.html" aria-label="返回管理控制台">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-title">智能分析</span>
+    </div>
+    <div class="topbar-right">
+        <span id="who" class="who"></span>
+        <a class="topbar-link" href="../admin/index.html"><span aria-hidden="true">←</span>返回后台</a>
+        <a class="topbar-link topbar-link--ghost" href="#" id="logout">退出登录</a>
+    </div>
+</header>
+
+<main class="page ai-page">
+    <section class="page-head" aria-labelledby="pageTitle">
+        <div class="page-head-copy">
+            <p class="eyebrow">INTELLIGENT INSIGHTS</p>
+            <h1 id="pageTitle">智能分析</h1>
+            <p class="page-head-desc">读懂每一份来访事由，用自然语言快速检索通行记录，让数据更易理解。</p>
         </div>
-        <div class="chips" style="margin-top:8px;">
-            示例：
+        <div class="head-art" aria-hidden="true">
+            <i class="ha-ring"></i><i class="ha-disc"></i><i class="ha-square"></i><i class="ha-tri"></i>
+        </div>
+    </section>
+
+    <!-- 来访事由自动归类 -->
+    <section class="panel ai-panel" aria-labelledby="classifyTitle">
+        <div class="panel-head">
+            <div>
+                <p class="panel-kicker">01 / CLASSIFICATION</p>
+                <h2 id="classifyTitle">来访事由自动归类</h2>
+                <p class="panel-desc">输入来访事由，即时识别所属类别；也可查看现有统计与归类明细。</p>
+            </div>
+            <span class="panel-mark" aria-hidden="true"></span>
+        </div>
+
+        <div class="row ai-row">
+            <div class="form-item">
+                <label for="reason">来访事由</label>
+                <input type="text" id="reason" placeholder="如：上门维修厨房水管 / 送快递包裹 / 探望父母" autocomplete="off">
+            </div>
+            <button id="btnClassify" type="button" class="btn btn-primary">自动归类</button>
+            <button id="btnBackfill" type="button" class="btn btn-secondary">批量回填未归类记录</button>
+        </div>
+        <div class="result-box" id="classifyResult" role="status" style="display:none;"></div>
+
+        <div class="ai-insights">
+            <div class="insight-card insight-card--stat">
+                <h3 class="subhead">按类别统计</h3>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>类别</th><th>数量</th></tr></thead>
+                        <tbody id="statBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="insight-card">
+                <h3 class="subhead">访客事由归类明细</h3>
+                <div class="table-scroll">
+                    <table style="min-width: 560px;">
+                        <thead><tr><th>姓名</th><th>来访事由</th><th>归类</th><th>来访时间范围</th></tr></thead>
+                        <tbody id="visitorBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 自然语言查询 -->
+    <section class="panel ai-panel" aria-labelledby="queryTitle">
+        <div class="panel-head">
+            <div>
+                <p class="panel-kicker">02 / NATURAL LANGUAGE</p>
+                <h2 id="queryTitle">自然语言查询</h2>
+                <p class="panel-desc">用日常语言描述想查找的通行记录，系统会理解条件并返回结果。</p>
+            </div>
+            <span class="panel-mark" aria-hidden="true"></span>
+        </div>
+
+        <div class="row ai-row">
+            <div class="form-item">
+                <label for="q">查询语句</label>
+                <input type="text" id="q" placeholder="如：上周晚上8点后所有外来人员记录" autocomplete="off">
+            </div>
+            <button id="btnQuery" type="button" class="btn btn-primary">查询</button>
+        </div>
+        <div class="chips">
+            <span>试试这样问：</span>
             <a href="#" role="button" data-example="昨天晚上8点后所有外来人员记录">昨天晚上8点后所有外来人员记录</a>
             <a href="#" role="button" data-example="本周所有业主进出记录">本周所有业主进出记录</a>
             <a href="#" role="button" data-example="最近3天所有人员进出记录">最近3天所有人员进出记录</a>
         </div>
         <div class="result-box" id="queryDesc" role="status" style="display:none;"></div>
-        <div class="table-scroll" style="margin-top:12px;">
-        <table style="min-width:690px;">
-            <thead>
-            <tr><th>姓名</th><th>是否业主</th><th>身份证号</th><th>手机号</th><th>进入时间</th><th>离开时间</th></tr>
-            </thead>
-            <tbody id="queryBody"></tbody>
-        </table>
+        <div class="table-scroll" style="margin-top: 16px;">
+            <table style="min-width: 820px;">
+                <thead>
+                <tr><th>姓名</th><th>是否业主</th><th>身份证号</th><th>手机号</th><th>进入时间</th><th>离开时间</th></tr>
+                </thead>
+                <tbody id="queryBody"></tbody>
+            </table>
         </div>
-    </div>
-</div>
+    </section>
+</main>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     var statsId = 0;
     var visitorsId = 0;
@@ -141,7 +171,7 @@
     }
     function goLogin() {
         if (!logoutPending) { return; }
-        try { window.location.href = LOGIN_URL; } catch (e) {
+        try { appNavigate(LOGIN_URL); } catch (e) {
             logoutPending = false;
             try { $('#logout').attr('aria-busy', 'false'); } catch (ignore) { /* DOM unavailable */ }
             safeAlert('退出登录跳转失败，请重试', 'error');

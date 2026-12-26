@@ -3,73 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小区门禁 · 独立入口</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .door {
-            display: none;
-            margin: 18px 0 6px;
-            padding: 18px;
-            border-radius: 8px;
-            background: #ecf9f2;
-            border: 1px solid #95d5b2;
-            color: #1e7e52;
-            font-size: 20px;
-            font-weight: 700;
-            text-align: center;
-        }
-        .door small {
-            display: block;
-            margin-top: 8px;
-            font-size: 13px;
-            font-weight: 400;
-            color: #3d8b68;
-        }
-        .gate-box .hint { text-align: center; }
-        .gate-box .msg { min-height: 21px; }
-        .gate-box button:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        .gate-box button:disabled { opacity: .65; cursor: not-allowed; }
-    </style>
+    <title>小区门禁 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
-<div class="gate-box">
-    <h2>小区门禁</h2>
-    <p class="hint" style="margin-bottom:16px;">独立门禁入口，不接入后台登录态，按 R5 规则登记进出</p>
-
-    <div class="tabs" role="tablist" aria-label="门禁身份">
-        <button id="tabOwner" class="active" type="button" role="tab" aria-selected="true" aria-controls="ownerPanel">业主进入（姓名 + 密码）</button>
-        <button id="tabVisitor" type="button" role="tab" aria-selected="false" aria-controls="visitorPanel">访客进入（仅密码）</button>
-    </div>
-
-    <div id="ownerPanel" role="tabpanel" aria-labelledby="tabOwner">
-        <div class="form-item">
-            <label for="ownerName">业主姓名</label>
-            <input type="text" id="ownerName" placeholder="请输入业主姓名">
-        </div>
-        <div class="form-item">
-            <label for="ownerPwd">密码</label>
-            <input type="password" id="ownerPwd" placeholder="请输入业主进入密码">
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
         </div>
     </div>
+</div>
 
-    <div id="visitorPanel" style="display:none;" role="tabpanel" aria-labelledby="tabVisitor">
-        <div class="form-item">
-            <label for="visitorPwd">访客密码</label>
-            <input type="password" id="visitorPwd" placeholder="请输入 8 位访客密码">
-        </div>
+<div class="portal">
+    <header class="portal-top">
+        <a class="brand" href="../index.html" aria-label="返回澜庭社区首页">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="portal-top-note">门禁通行 · 出入从容</span>
+    </header>
+
+    <div class="portal-layout portal-layout--gate">
+        <aside class="portal-visual portal-visual--gate" aria-hidden="true">
+            <div class="pv-art">
+                <span class="pv-disc"></span>
+                <span class="pv-ring"></span>
+                <span class="pv-square"></span>
+                <span class="pv-tri"></span>
+                <span class="pv-dots"></span>
+                <span class="pv-bars"></span>
+            </div>
+            <div class="pv-top">
+                <div class="brand brand--light">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+                </div>
+                <span class="pv-tag">GATE ACCESS</span>
+            </div>
+            <div class="pv-stage">
+                <div class="pv-emblem emblem-door">
+                    <span class="ed-frame"></span>
+                    <span class="ed-panel"></span>
+                    <span class="ed-disc"></span>
+                    <span class="ed-diamond"></span>
+                    <span class="ed-step"></span>
+                </div>
+            </div>
+            <div class="pv-copy">
+                <p class="pv-eyebrow">LANTING · ACCESS</p>
+                <h2 class="pv-title">一扇门<br>一方从容</h2>
+                <p class="pv-text">业主归家，访客到访。请选择身份，完成进出登记。</p>
+                <ul class="pv-points">
+                    <li>业主通行</li>
+                    <li>访客通行</li>
+                    <li>进出有序</li>
+                </ul>
+            </div>
+            <span class="pv-watermark">ACCESS</span>
+        </aside>
+
+        <section class="portal-content" aria-labelledby="gateTitle">
+            <div class="form-head">
+                <p class="eyebrow">GATE ACCESS</p>
+                <h1 id="gateTitle">小区门禁</h1>
+                <p class="form-sub">欢迎归家。请选择通行身份，完成进出登记。</p>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="通行身份">
+                <button id="tabOwner" class="active" type="button" role="tab" aria-selected="true" aria-controls="ownerPanel">业主通行</button>
+                <button id="tabVisitor" type="button" role="tab" aria-selected="false" aria-controls="visitorPanel">访客通行</button>
+            </div>
+
+            <div id="ownerPanel" class="gate-panel" role="tabpanel" aria-labelledby="tabOwner">
+                <div class="form-item">
+                    <label for="ownerName">业主姓名</label>
+                    <input type="text" id="ownerName" placeholder="请输入业主姓名" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="ownerPwd">进入密码</label>
+                    <input type="password" id="ownerPwd" placeholder="请输入业主进入密码" autocomplete="off">
+                </div>
+            </div>
+
+            <div id="visitorPanel" class="gate-panel" style="display:none;" role="tabpanel" aria-labelledby="tabVisitor">
+                <div class="form-item">
+                    <label for="visitorPwd">访客密码</label>
+                    <input type="password" id="visitorPwd" placeholder="请输入 8 位访客密码" autocomplete="off">
+                </div>
+            </div>
+
+            <div id="door" class="door" role="status" aria-live="polite"></div>
+
+            <div class="gate-actions">
+                <button id="btnEnter" type="button" class="btn btn-primary btn-lg">进入登记</button>
+                <button id="btnLeave" type="button" class="btn btn-secondary btn-lg">离开登记</button>
+            </div>
+            <button id="btnExit" type="button" class="btn btn-ghost btn-block gate-exit">返回首页</button>
+            <p id="msg" class="msg" role="status" aria-live="polite"></p>
+        </section>
     </div>
-
-    <div id="door" class="door" role="status" aria-live="polite"></div>
-
-    <button id="btnEnter" type="button">进入登记</button>
-    <button id="btnLeave" type="button" style="margin-top:10px;background:#67c23a;">离开登记</button>
-    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
-    <p id="msg" class="msg" role="status" aria-live="polite"></p>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     $(function () {
         var role = 'owner';
@@ -96,7 +139,7 @@
             $('#ownerPanel').toggle(isOwner);
             $('#visitorPanel').toggle(!isOwner);
             $('#door').empty().hide();
-            showMsg('', '#e6a23c');
+            showMsg('', '#a8661b');
             if (shouldFocus) {
                 $(isOwner ? '#tabOwner' : '#tabVisitor').trigger('focus');
             }
@@ -122,13 +165,13 @@
                 payload.name = $('#ownerName').val().trim();
                 payload.password = $('#ownerPwd').val();
                 if (!payload.name || !payload.password) {
-                    showMsg('请输入业主姓名和密码', '#f56c6c');
+                    showMsg('请输入业主姓名和密码', '#cf3f57');
                     return;
                 }
             } else {
                 payload.password = $('#visitorPwd').val().trim();
                 if (!payload.password) {
-                    showMsg('请输入访客密码', '#f56c6c');
+                    showMsg('请输入访客密码', '#cf3f57');
                     return;
                 }
             }
@@ -136,7 +179,7 @@
             var currentId = ++requestId;
             var $door = $('#door').empty().hide();
             setBusy(true);
-            showMsg('正在验证…', '#e6a23c');
+            showMsg('正在验证…', '#a8661b');
             http.post('/gate/access', payload).then(function (res) {
                 if (currentId !== requestId) { return; }
                 setBusy(false);
@@ -145,22 +188,28 @@
                 var isOwner = (r.isOwner === true) || (Number(r.isOwner) === 1);
                 var when = action === 'enter' ? r.enterTime : (r.leaveTime || r.enterTime);
                 var detail = (action === 'enter' ? '进入时间：' : '离开时间：') + (when || '') +
-                    '　|　' + (isOwner ? '业主' : '非业主') + '　|　' + (r.name || '');
-                $door.append(document.createTextNode('🚪 门已经打开'))
-                    .append($('<small></small>').text(detail))
+                    ' · ' + (isOwner ? '业主' : '访客') + ' · ' + (r.name || '');
+                var title = action === 'enter'
+                    ? (isOwner ? '门已开启，欢迎归家' : '门已开启，欢迎到访')
+                    : '已登记离开，一路平安';
+                $door.empty()
+                    .append($('<span class="door-icon" aria-hidden="true"></span>'))
+                    .append($('<span class="door-text"></span>')
+                        .append($('<strong></strong>').text(title))
+                        .append($('<small></small>').text(detail)))
                     .show();
-                showMsg(res.message || '登记成功', '#67c23a');
+                showMsg(res.message || '登记成功', '#0c7d6b');
             }).catch(function (err) {
                 if (currentId !== requestId) { return; }
                 setBusy(false);
                 $('#door').empty().hide();
-                showMsg((err && err.message) || '登记失败，请重试', '#f56c6c');
+                showMsg((err && err.message) || '登记失败，请重试', '#cf3f57');
             });
         }
 
         $('#btnEnter').on('click', function () { submit('enter'); });
         $('#btnLeave').on('click', function () { submit('leave'); });
-        $('#btnExit').on('click', function () { window.location.href = '../index.html'; });
+        $('#btnExit').on('click', function () { appNavigate('../index.html'); });
     });
 </script>
 </body>

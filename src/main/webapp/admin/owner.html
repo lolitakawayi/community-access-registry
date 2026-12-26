@@ -6,84 +6,129 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>业主信息管理</title>
-    <link rel="stylesheet" href="../css/common.css?v=20261225">
+    <title>业主信息管理 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
     <style>
-        .page { max-width: 1080px; margin: 24px auto; padding: 0 24px; }
-        .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-        .panel h2 { font-size: 17px; margin-bottom: 14px; }
-        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-        .row .form-item { flex: 1; min-width: 150px; margin-bottom: 0; }
-        .row button { width: auto; padding: 10px 22px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #eef0f3; }
-        th { color: #5e6d82; font-weight: 600; }
-        .link { width: auto; padding: 4px 2px; margin-right: 8px; border: 0; border-radius: 3px; background: none; color: #409eff; font: inherit; cursor: pointer; }
-        .link:hover { color: #337ecc; background: #eef5ff; }
-        .link.danger { color: #f56c6c; background: none; }
-        .link.danger:hover { color: #c45656; background: #fef0f0; }
-        .link:disabled { opacity: .65; cursor: not-allowed; }
-        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-        .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
-        #tbody { transition: opacity .15s; }
-        #tbody.pending { opacity: .6; }
-        .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .table-scroll table { min-width: 1080px; }
-        .table-scroll:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        button:focus-visible, .link:focus-visible, .topbar a:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        button:disabled { opacity: .65; cursor: not-allowed; }
-        @media (max-width: 600px) { .page { padding: 0 12px; } .panel { padding: 16px; } .row .form-item { flex-basis: 100%; min-width: 0; } }
+        .owner-stack { display: flex; flex-direction: column; gap: 22px; }
+        .owner-form-row { align-items: flex-end; gap: 14px; }
+        .owner-form-row .form-item { flex: 1 1 190px; margin-bottom: 0; }
+        .owner-form-actions { display: flex; flex: none; gap: 10px; }
+        .owner-form-actions .btn { min-width: 88px; }
+        .owner-add .hint { margin-top: 14px; }
+        @media (max-width: 760px) {
+            .owner-form-row .form-item { flex-basis: 100%; }
+            .owner-form-actions { flex: 1 1 100%; }
+            .owner-form-actions .btn { flex: 1; }
+            .owner-add .hint { margin-top: 12px; }
+        }
     </style>
 </head>
 <body>
-<header class="topbar">
-    <span>业主信息管理（R1-5）</span>
-    <span><span id="who"></span><a href="index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
-</header>
-
-<div class="page">
-    <div class="panel">
-        <h2>新增业主</h2>
-        <div class="row">
-            <div class="form-item">
-                <label for="name">业主姓名</label>
-                <input type="text" id="name" placeholder="如：张三">
-            </div>
-            <div class="form-item">
-                <label for="idCard">身份证号</label>
-                <input type="text" id="idCard" placeholder="18 位身份证号">
-            </div>
-            <div class="form-item">
-                <label for="buildingId">所属楼栋</label>
-                <select id="buildingId"></select>
-            </div>
-            <button id="btnSave" type="button">保存</button>
-            <button id="btnReset" type="button" style="background:#909399;">重置</button>
-        </div>
-        <p class="hint">新增业主仅需姓名 / 所属楼栋 / 身份证号，系统统一初始化进入密码为 123456（R1-5）。</p>
-    </div>
-
-    <div class="panel">
-        <h2>业主列表</h2>
-        <div class="row" style="margin-bottom:14px;">
-            <div class="form-item">
-                <label for="keyword" class="sr-only">查询业主</label>
-                <input type="text" id="keyword" placeholder="按姓名 / 身份证号模糊查询">
-            </div>
-            <button id="btnSearch" type="button">查询</button>
-        </div>
-        <div class="table-scroll" role="region" aria-label="业主列表" tabindex="0">
-            <table>
-                <thead>
-                <tr><th>ID</th><th>姓名</th><th>身份证号</th><th>手机号</th><th>所属楼栋</th><th>门牌号</th><th>进入密码</th><th>已确认</th><th>操作</th></tr>
-                </thead>
-                <tbody id="tbody" aria-live="polite" aria-busy="false"></tbody>
-            </table>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
         </div>
     </div>
 </div>
 
-<!-- 编辑业主弹窗（独立于新增表单） -->
+<header class="topbar">
+    <div class="topbar-left">
+        <a class="brand" href="index.html" aria-label="返回管理控制台">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-title">业主管理</span>
+    </div>
+    <div class="topbar-right">
+        <span id="who" class="who"></span>
+        <a class="topbar-link" href="index.html"><span aria-hidden="true">←</span>返回后台</a>
+        <a class="topbar-link topbar-link--ghost" href="#" id="logout">退出登录</a>
+    </div>
+</header>
+
+<main class="page">
+    <section class="page-head" aria-labelledby="pageTitle">
+        <div class="page-head-copy">
+            <p class="eyebrow">RESIDENT DIRECTORY</p>
+            <h1 id="pageTitle">业主信息</h1>
+            <p class="page-head-desc">统一维护业主资料、所属楼栋与居所信息，让住户服务更清晰、更周到。</p>
+        </div>
+        <div class="head-art" aria-hidden="true">
+            <i class="ha-ring"></i><i class="ha-disc"></i><i class="ha-square"></i><i class="ha-tri"></i>
+        </div>
+    </section>
+
+    <div class="owner-stack">
+        <section class="panel owner-add" aria-labelledby="addTitle">
+            <div class="panel-head">
+                <div>
+                    <p class="panel-kicker">NEW RESIDENT</p>
+                    <h2 id="addTitle">新增业主</h2>
+                    <p class="panel-desc">录入业主基础信息，系统将自动完成初始化。</p>
+                </div>
+                <span class="panel-mark" aria-hidden="true"></span>
+            </div>
+
+            <div class="row owner-form-row">
+                <div class="form-item">
+                    <label for="name">业主姓名</label>
+                    <input type="text" id="name" placeholder="如：张三" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="idCard">身份证号</label>
+                    <input type="text" id="idCard" placeholder="18 位身份证号" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="buildingId">所属楼栋</label>
+                    <select id="buildingId"></select>
+                </div>
+                <div class="owner-form-actions">
+                    <button id="btnSave" type="button" class="btn btn-primary">保存</button>
+                    <button id="btnReset" type="button" class="btn btn-ghost">重置</button>
+                </div>
+            </div>
+            <p class="hint">新增业主仅需填写姓名、所属楼栋与身份证号，系统将自动初始化进入密码。</p>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="listTitle">
+            <div class="panel-head">
+                <div>
+                    <p class="panel-kicker">DIRECTORY</p>
+                    <h2 id="listTitle">业主列表</h2>
+                    <p class="panel-desc">查看、编辑或移除已有业主档案。</p>
+                </div>
+                <span class="panel-mark" aria-hidden="true"></span>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <label for="keyword" class="sr-only">查询业主</label>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="text" id="keyword" placeholder="按姓名 / 身份证号模糊查询" autocomplete="off">
+                </div>
+                <button id="btnSearch" type="button" class="btn btn-navy">查询</button>
+            </div>
+
+            <div class="table-scroll" role="region" aria-label="业主列表" tabindex="0">
+                <table style="min-width: 1000px;">
+                    <thead>
+                    <tr><th>ID</th><th>姓名</th><th>身份证号</th><th>手机号</th><th>所属楼栋</th><th>门牌号</th><th>进入密码</th><th>已确认</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="tbody" aria-live="polite" aria-busy="false"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- 编辑业主弹窗 -->
 <div class="form-modal-mask" id="editMask">
     <div class="form-modal" role="dialog" aria-modal="true" aria-labelledby="editOwnerTitle">
         <div class="form-modal-header">
@@ -92,29 +137,31 @@
         </div>
         <div class="form-modal-body">
             <input type="hidden" id="editId">
-            <div class="form-item">
-                <label for="editName">业主姓名</label>
-                <input type="text" id="editName" placeholder="如：张三">
-            </div>
-            <div class="form-item">
-                <label for="editIdCard">身份证号</label>
-                <input type="text" id="editIdCard" placeholder="18 位身份证号">
-            </div>
-            <div class="form-item">
-                <label for="editBuildingId">所属楼栋</label>
-                <select id="editBuildingId"></select>
-            </div>
-            <div class="form-item">
-                <label for="editPhone">手机号</label>
-                <input type="text" id="editPhone" placeholder="留空则不修改">
-            </div>
-            <div class="form-item">
-                <label for="editRoomNo">门牌号</label>
-                <input type="text" id="editRoomNo" placeholder="留空则不修改">
-            </div>
-            <div class="form-item">
-                <label for="editPassword">进入密码</label>
-                <input type="text" id="editPassword" placeholder="留空则不修改">
+            <div class="form-stack">
+                <div class="form-item">
+                    <label for="editName">业主姓名</label>
+                    <input type="text" id="editName" placeholder="如：张三" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="editIdCard">身份证号</label>
+                    <input type="text" id="editIdCard" placeholder="18 位身份证号" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="editBuildingId">所属楼栋</label>
+                    <select id="editBuildingId"></select>
+                </div>
+                <div class="form-item">
+                    <label for="editPhone">手机号</label>
+                    <input type="tel" id="editPhone" placeholder="留空则不修改" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="editRoomNo">门牌号</label>
+                    <input type="text" id="editRoomNo" placeholder="留空则不修改" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="editPassword">进入密码</label>
+                    <input type="text" id="editPassword" placeholder="留空则不修改" autocomplete="off">
+                </div>
             </div>
         </div>
         <div class="form-modal-footer">
@@ -126,7 +173,7 @@
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     var listId = 0;
     var listPending = false;
@@ -217,7 +264,9 @@
                             + '<td>' + escapeHtml(o.building_name) + '</td>'
                             + '<td>' + escapeHtml(o.room_no) + '</td>'
                             + '<td>' + escapeHtml(o.password) + '</td>'
-                            + '<td>' + (o.confirmed == 1 ? '已确认' : '未确认') + '</td>'
+                            + '<td>' + (o.confirmed == 1
+                                ? '<span class="badge owner">已确认</span>'
+                                : '<span class="badge visitor">未确认</span>') + '</td>'
                             + '<td><button type="button" class="link" data-edit>编辑</button>'
                             + '<button type="button" class="link danger" data-del>删除</button></td>'
                             + '</tr>';
@@ -446,9 +495,9 @@
     $('#logout').on('click', function (e) {
         e.preventDefault();
         http.post('/auth/logout').then(function () {
-            window.location.href = '../auth/login.html';
+            appNavigate('../auth/login.html');
         }).catch(function () {
-            window.location.href = '../auth/login.html';
+            appNavigate('../auth/login.html');
         });
     });
 </script>

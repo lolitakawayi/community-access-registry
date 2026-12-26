@@ -3,79 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>业主注册确认与修改</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .gate-box button:focus-visible, .gate-box input:focus-visible, .gate-box select:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
-        .gate-box button:disabled { opacity: .65; cursor: not-allowed; }
-        .gate-box .msg { min-height: 21px; }
-    </style>
+    <title>业主注册确认与修改 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226">
 </head>
 <body>
-<div class="gate-box" style="max-width:520px;">
-    <h2>业主注册确认与修改</h2>
-    <p class="hint" style="margin-bottom:16px;">R2 · 输入姓名、身份证号和居住楼栋验证通过后，可修改手机号、门牌号和进入密码</p>
-
-    <!-- 第一步：身份验证（R2-2） -->
-    <div id="verifyPanel">
-        <div class="form-item">
-            <label for="verifyName">姓名</label>
-            <input type="text" id="verifyName" placeholder="请输入业主姓名" autocomplete="off">
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
         </div>
-        <div class="form-item">
-            <label for="verifyIdCard">身份证号</label>
-            <input type="text" id="verifyIdCard" placeholder="请输入身份证号" autocomplete="off">
-        </div>
-        <div class="form-item">
-            <label for="verifyBuilding">居住楼栋</label>
-            <select id="verifyBuilding" aria-busy="true">
-                <option value="">请选择楼栋</option>
-            </select>
-        </div>
-        <button id="btnVerify" type="button">验证身份</button>
     </div>
+</div>
 
-    <!-- 第二步：确认与修改（R2-2，仅手机号/门牌号/密码可改） -->
-    <div id="confirmPanel" style="display:none;">
-        <div class="form-item">
-            <label for="confirmName">姓名</label>
-            <input type="text" id="confirmName" disabled autocomplete="off">
-        </div>
-        <div class="form-item">
-            <label for="confirmIdCard">身份证号</label>
-            <input type="text" id="confirmIdCard" disabled autocomplete="off">
-        </div>
-        <div class="form-item">
-            <label for="confirmBuilding">居住楼栋</label>
-            <input type="text" id="confirmBuilding" disabled autocomplete="off">
-        </div>
-        <div class="form-item">
-            <label for="confirmPhone">手机号</label>
-            <input type="text" id="confirmPhone" placeholder="请输入手机号">
-        </div>
-        <div class="form-item">
-            <label for="confirmRoomNo">门牌号</label>
-            <input type="text" id="confirmRoomNo" placeholder="请输入门牌号">
-        </div>
-        <div class="form-item">
-            <label for="confirmPassword">请设置进出密码</label>
-            <input type="password" id="confirmPassword" placeholder="请设置进出小区的密码">
-        </div>
-        <div class="form-item">
-            <label for="rePassword">确认密码</label>
-            <input type="password" id="rePassword" placeholder="请再次输入进出密码">
-        </div>
-        <button id="btnConfirm" type="button">确认修改</button>
-        <button id="btnBack" type="button" style="margin-top:10px;background:#909399;">返回重新验证</button>
+<div class="portal">
+    <header class="portal-top">
+        <a class="brand" href="../index.html" aria-label="返回澜庭社区首页">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="portal-top-note">业主服务 · 归家有序</span>
+    </header>
+
+    <div class="portal-layout">
+        <aside class="portal-visual portal-visual--owner" aria-hidden="true">
+            <div class="pv-art">
+                <span class="pv-disc"></span>
+                <span class="pv-ring"></span>
+                <span class="pv-square"></span>
+                <span class="pv-tri"></span>
+                <span class="pv-dots"></span>
+                <span class="pv-bars"></span>
+            </div>
+            <div class="pv-top">
+                <div class="brand brand--light">
+                    <span class="brand-mark"></span>
+                    <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+                </div>
+                <span class="pv-tag">RESIDENT SERVICE</span>
+            </div>
+            <div class="pv-stage">
+                <div class="pv-emblem emblem-home">
+                    <span class="eh-ring"></span>
+                    <span class="eh-roof"></span>
+                    <span class="eh-body"></span>
+                    <span class="eh-door"></span>
+                    <span class="eh-disc"></span>
+                    <span class="eh-square"></span>
+                </div>
+            </div>
+            <div class="pv-copy">
+                <p class="pv-eyebrow">LANTING · RESIDENT</p>
+                <h2 class="pv-title">归家有序<br>服务有温度</h2>
+                <p class="pv-text">确认您的住户资料，更新联系方式、门牌号与出入密码，让每一次归家都安心顺畅。</p>
+                <ul class="pv-points">
+                    <li>身份验证</li>
+                    <li>资料确认</li>
+                    <li>密码更新</li>
+                </ul>
+            </div>
+            <span class="pv-watermark">OWNER</span>
+        </aside>
+
+        <section class="portal-content" aria-labelledby="ownerTitle">
+            <div class="form-head">
+                <p class="eyebrow">RESIDENT SERVICE</p>
+                <h1 id="ownerTitle">业主注册确认与修改</h1>
+                <p class="form-sub">完成身份验证后，可更新手机号、门牌号与进入密码。</p>
+            </div>
+
+            <ol class="steps" id="ownerSteps" aria-label="办理进度">
+                <li data-step="1" class="is-active"><span class="step-num">01</span>身份验证</li>
+                <li class="step-line" aria-hidden="true"></li>
+                <li data-step="2"><span class="step-num">02</span>确认修改</li>
+            </ol>
+
+            <div id="verifyPanel" class="owner-panel">
+                <div class="form-item">
+                    <label for="verifyName">姓名</label>
+                    <input type="text" id="verifyName" placeholder="请输入业主姓名" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="verifyIdCard">身份证号</label>
+                    <input type="text" id="verifyIdCard" placeholder="请输入身份证号" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="verifyBuilding">居住楼栋</label>
+                    <select id="verifyBuilding" aria-busy="true">
+                        <option value="">请选择楼栋</option>
+                    </select>
+                </div>
+                <button id="btnVerify" type="button" class="btn btn-primary btn-lg btn-block">验证身份</button>
+            </div>
+
+            <div id="confirmPanel" class="owner-panel" style="display:none;">
+                <div class="field-grid">
+                    <div class="form-item">
+                        <label for="confirmName">姓名</label>
+                        <input type="text" id="confirmName" disabled autocomplete="off">
+                    </div>
+                    <div class="form-item">
+                        <label for="confirmBuilding">居住楼栋</label>
+                        <input type="text" id="confirmBuilding" disabled autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-item">
+                    <label for="confirmIdCard">身份证号</label>
+                    <input type="text" id="confirmIdCard" disabled autocomplete="off">
+                </div>
+                <div class="field-grid">
+                    <div class="form-item">
+                        <label for="confirmPhone">手机号</label>
+                        <input type="tel" id="confirmPhone" placeholder="请输入手机号">
+                    </div>
+                    <div class="form-item">
+                        <label for="confirmRoomNo">门牌号</label>
+                        <input type="text" id="confirmRoomNo" placeholder="请输入门牌号">
+                    </div>
+                    <div class="form-item">
+                        <label for="confirmPassword">请设置进入密码</label>
+                        <input type="password" id="confirmPassword" placeholder="请设置进出小区的密码" autocomplete="new-password">
+                    </div>
+                    <div class="form-item">
+                        <label for="rePassword">确认密码</label>
+                        <input type="password" id="rePassword" placeholder="请再次输入进入密码" autocomplete="new-password">
+                    </div>
+                </div>
+                <button id="btnConfirm" type="button" class="btn btn-primary btn-lg btn-block">确认修改</button>
+                <button id="btnBack" type="button" class="btn btn-ghost btn-block" style="margin-top: 10px;">返回重新验证</button>
+            </div>
+
+            <p id="msg" class="msg" role="status" aria-live="polite"></p>
+            <button id="btnExit" type="button" class="btn btn-ghost btn-block" style="margin-top: 8px;">返回首页</button>
+        </section>
     </div>
-
-    <p id="msg" class="msg" role="status" aria-live="polite"></p>
-    <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
     var buildingId = '';
     var verifyName = '';
@@ -98,6 +168,18 @@
     }
     function setMsg(color, text) {
         try { $('#msg').css('color', color).text(text); } catch (e) { /* DOM unavailable */ }
+    }
+    function setStep(step) {
+        try {
+            var $items = $('#ownerSteps li[data-step]');
+            $items.removeClass('is-active is-done');
+            if (step === 2) {
+                $('#ownerSteps li[data-step="1"]').addClass('is-done');
+                $('#ownerSteps li[data-step="2"]').addClass('is-active');
+            } else {
+                $('#ownerSteps li[data-step="1"]').addClass('is-active');
+            }
+        } catch (e) { /* DOM unavailable */ }
     }
     // 任意 thenable 只完成一次；同步抛错、异常形状和迟到通知都不能留下忙态。
     function requestThen(start, onSuccess, onFail) {
@@ -133,7 +215,7 @@
         buildingId = '';
     }
 
-    // 加载楼栋下拉数据（GET /owner/api/buildings）
+    // 加载楼栋下拉数据
     function loadBuildings() {
         var currentLoad = ++loadId;
         var $select = $('#verifyBuilding');
@@ -149,7 +231,7 @@
         }
         function fail(err) {
             if (currentLoad !== loadId) { return; }
-            setMsg('#f56c6c', errText(err, '楼栋数据加载失败'));
+            setMsg('#cf3f57', errText(err, '楼栋数据加载失败'));
         }
         requestThen(function () {
             return http.get('/owner/api/buildings');
@@ -180,14 +262,14 @@
         });
     }
 
-    // 身份验证（POST /owner/verify）
+    // 身份验证
     $('#btnVerify').on('click', function () {
         if (verifyPending || confirmPending || redirecting) { return; }
         var name = $('#verifyName').val().trim();
         var idCard = $('#verifyIdCard').val().trim();
         var selectedBuilding = $('#verifyBuilding').val() || '';
         if (!name || !idCard || !selectedBuilding) {
-            $('#msg').css('color', '#f56c6c').text('请完整填写姓名、身份证号和居住楼栋');
+            $('#msg').css('color', '#cf3f57').text('请完整填写姓名、身份证号和居住楼栋');
             return;
         }
         var currentId = ++verifyId;
@@ -199,12 +281,13 @@
             if (currentId !== verifyId || !verifyPending) { return; }
             verifyPending = false;
             try { $('#btnVerify').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
-            setMsg('#f56c6c', errText(err, '验证失败'));
+            setMsg('#cf3f57', errText(err, '验证失败'));
         }
         try {
             $('#confirmPanel').hide();
+            setStep(1);
             $('#btnVerify').prop('disabled', true).attr('aria-busy', 'true');
-            setMsg('#e6a23c', '正在验证身份…');
+            setMsg('#a8661b', '正在验证身份…');
             requestThen(function () {
                 return http.post('/owner/api/verify', formParams({
                     name: name,
@@ -218,7 +301,7 @@
                 try {
                     var o = res && res.data;
                     if (!o || typeof o !== 'object') {
-                        setMsg('#f56c6c', '验证结果异常，请重新验证');
+                        setMsg('#cf3f57', '验证结果异常，请重新验证');
                         return;
                     }
                     var shownName = o.name == null ? '' : String(o.name);
@@ -234,17 +317,19 @@
                     $('#confirmPassword, #rePassword').val('');
                     $('#verifyPanel').hide();
                     $('#confirmPanel').show();
+                    setStep(2);
                     verifyName = name;
                     verifyIdCard = idCard;
                     buildingId = selectedBuilding;
-                    setMsg('#67c23a', '身份验证通过，请修改手机号、门牌号和进入密码');
+                    setMsg('#0c7d6b', '身份验证通过，请修改手机号、门牌号和进入密码');
                 } catch (renderErr) {
                     try { $('#confirmName, #confirmIdCard, #confirmBuilding, #confirmPhone, #confirmRoomNo, #confirmPassword, #rePassword').val(''); } catch (e) { /* DOM unavailable */ }
                     verifyName = '';
                     verifyIdCard = '';
                     buildingId = '';
                     try { $('#confirmPanel').hide(); $('#verifyPanel').show(); } catch (e) { /* DOM unavailable */ }
-                    setMsg('#f56c6c', '验证结果无法显示，请重试');
+                    setStep(1);
+                    setMsg('#cf3f57', '验证结果无法显示，请重试');
                 }
             }, verifyFail);
         } catch (err) {
@@ -252,7 +337,7 @@
         }
     });
 
-    // 确认修改（POST /owner/confirm）
+    // 确认修改
     $('#btnConfirm').on('click', function () {
         if (confirmPending || verifyPending || redirecting) { return; }
         var phone = $('#confirmPhone').val().trim();
@@ -260,15 +345,15 @@
         var password = $('#confirmPassword').val();
         var rePassword = $('#rePassword').val();
         if (!phone || !roomNo || !password || !rePassword) {
-            $('#msg').css('color', '#f56c6c').text('请完整填写手机号、门牌号和进入密码');
+            $('#msg').css('color', '#cf3f57').text('请完整填写手机号、门牌号和进入密码');
             return;
         }
         if (password !== rePassword) {
-            $('#msg').css('color', '#f56c6c').text('两次输入的密码不一致，请重新确认');
+            $('#msg').css('color', '#cf3f57').text('两次输入的密码不一致，请重新确认');
             return;
         }
         if (!verifyName || !verifyIdCard || !buildingId) {
-            $('#msg').css('color', '#f56c6c').text('请先完成身份验证');
+            $('#msg').css('color', '#cf3f57').text('请先完成身份验证');
             return;
         }
         var currentId = ++confirmId;
@@ -278,11 +363,11 @@
             confirmPending = false;
             try { $('#btnConfirm, #btnBack').prop('disabled', false); } catch (e) { /* DOM unavailable */ }
             try { $('#btnConfirm').attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
-            setMsg('#f56c6c', errText(err, '信息确认失败'));
+            setMsg('#cf3f57', errText(err, '信息确认失败'));
         }
         try {
             $('#btnConfirm').prop('disabled', true).attr('aria-busy', 'true');
-            setMsg('#e6a23c', '正在提交修改…');
+            setMsg('#a8661b', '正在提交修改…');
             var payload = formParams({
                 name: verifyName,
                 idCard: verifyIdCard,
@@ -301,8 +386,8 @@
                     $('#btnConfirm, #btnBack').prop('disabled', true);
                     $('#btnConfirm').attr('aria-busy', 'false');
                     $('#confirmPassword, #rePassword').val('');
-                    setMsg('#67c23a', '修改成功，正在跳转…');
-                    window.location.href = 'success.html';
+                    setMsg('#0c7d6b', '修改成功，正在跳转…');
+                    appNavigate('success.html');
                 } catch (navErr) {
                     redirecting = false;
                     confirmFail({ message: '修改已提交，但页面跳转未完成，请重试' });
@@ -323,12 +408,13 @@
         clearConfirm();
         try { $('#btnVerify').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
         try { $('#confirmPanel').hide(); $('#verifyPanel').show(); } catch (e) { /* DOM unavailable */ }
+        setStep(1);
         try { $('#btnConfirm, #btnBack').prop('disabled', false); $('#btnConfirm').attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
-        setMsg('#5e6d82', '');
+        setMsg('#647895', '');
     });
 
     $('#btnExit').on('click', function () {
-        try { window.location.href = '../index.html'; } catch (e) { setMsg('#f56c6c', '页面跳转失败，请重试'); }
+        try { appNavigate('../index.html'); } catch (e) { setMsg('#cf3f57', '页面跳转失败，请重试'); }
     });
 
     loadBuildings();
