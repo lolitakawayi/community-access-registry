@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智能分析 · 澜庭社区</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/common.css?v=20261226">
+    <link rel="stylesheet" href="../css/common.css?v=20261226-2">
 </head>
 <body>
 <div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
@@ -48,6 +48,8 @@
         </div>
     </section>
 
+    <div class="ai-layout">
+    <div class="ai-main">
     <!-- 来访事由自动归类 -->
     <section class="panel ai-panel" aria-labelledby="classifyTitle">
         <div class="panel-head">
@@ -92,7 +94,7 @@
     </section>
 
     <!-- 自然语言查询 -->
-    <section class="panel ai-panel" aria-labelledby="queryTitle">
+    <section class="panel ai-panel ai-query-panel" aria-labelledby="queryTitle">
         <div class="panel-head">
             <div>
                 <p class="panel-kicker">02 / NATURAL LANGUAGE</p>
@@ -109,12 +111,7 @@
             </div>
             <button id="btnQuery" type="button" class="btn btn-primary">查询</button>
         </div>
-        <div class="chips">
-            <span>试试这样问：</span>
-            <a href="#" role="button" data-example="昨天晚上8点后所有外来人员记录">昨天晚上8点后所有外来人员记录</a>
-            <a href="#" role="button" data-example="本周所有业主进出记录">本周所有业主进出记录</a>
-            <a href="#" role="button" data-example="最近3天所有人员进出记录">最近3天所有人员进出记录</a>
-        </div>
+        <p class="ai-query-tip">点击 DeepSeek 助手的气泡，可将问法填入查询框；点一点她，还能换一组灵感。</p>
         <div class="result-box" id="queryDesc" role="status" style="display:none;"></div>
         <div class="table-scroll" style="margin-top: 16px;">
             <table style="min-width: 820px;">
@@ -125,6 +122,29 @@
             </table>
         </div>
     </section>
+    </div>
+
+    <aside class="ai-companion" aria-label="DeepSeek AI 助手">
+        <div class="ai-companion-inner" id="aiCompanion">
+            <div class="ai-prompt-panel">
+                <p class="ai-prompt-title"><span>试试这样问</span><span class="ai-prompt-title-sub" aria-hidden="true">DEEPSEEK</span></p>
+                <div class="ai-prompts" id="aiPrompts" aria-live="polite"></div>
+            </div>
+            <div class="ai-character-wrap">
+                <button type="button" class="ai-character" id="aiCharacter"
+                        aria-label="DeepSeek AI 助手。点击换一组问题推荐并触发泡泡互动"
+                        title="点我换一组问题">
+                    <span class="ai-character-halo" aria-hidden="true"></span>
+                    <img class="ai-character-img" src="../img/ai/deepseek-assistant.webp"
+                         width="720" height="961" alt="" draggable="false">
+                </button>
+                <p class="ai-character-caption" aria-hidden="true">DeepSeek AI 助手<span>·</span><em>点我换一组</em></p>
+            </div>
+            <div class="ai-sparkles" id="aiBubbleEffects" aria-hidden="true"></div>
+        </div>
+        <p class="sr-only" id="aiCompanionStatus" role="status" aria-live="polite"></p>
+    </aside>
+    </div>
 </main>
 
 <script src="../js/lib/jquery.min.js"></script>
@@ -379,16 +399,116 @@
         }
     });
 
-    $('.chips [data-example]').on('click', function (e) {
-        e.preventDefault();
-        $('#q').val($(this).attr('data-example'));
-        $('#btnQuery').trigger('click');
-    }).on('keydown', function (e) {
-        if (e.key === ' ' || e.key === 'Spacebar' || e.which === 32) {
-            e.preventDefault();
-            $(this).trigger('click');
+    /* DeepSeek 助手：问题灵感气泡、点击角色换一组、点击气泡填入查询框。 */
+    var PROMPT_SETS = [
+        [
+            '昨天晚上8点后所有外来人员记录',
+            '本周所有业主进出记录',
+            '最近3天所有人员进出记录'
+        ],
+        [
+            '上周晚上8点后所有外来人员记录',
+            '今天上午8点后所有人员进出记录',
+            '最近7天所有外来人员进出记录'
+        ],
+        [
+            '本月所有外来人员进出记录',
+            '昨天下午3点后所有人员进出记录',
+            '本周晚上8点后所有业主进出记录'
+        ]
+    ];
+    var promptSetIndex = 0;
+
+    function renderPromptSet(index, animate) {
+        var $prompts = $('#aiPrompts');
+        if (!$prompts.length) { return; }
+        var examples = PROMPT_SETS[index] || PROMPT_SETS[0];
+        $prompts.empty();
+        examples.forEach(function (example, i) {
+            var bubble = document.createElement('button');
+            bubble.type = 'button';
+            bubble.className = 'ai-prompt-bubble' + (animate ? ' is-renewing' : '');
+            bubble.setAttribute('data-example', example);
+            bubble.style.setProperty('--i', String(i));
+
+            var mark = document.createElement('span');
+            mark.className = 'ai-prompt-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            mark.textContent = '0' + (i + 1);
+
+            var text = document.createElement('span');
+            text.className = 'ai-prompt-text';
+            text.textContent = example;
+
+            var arrow = document.createElement('span');
+            arrow.className = 'ai-prompt-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '↗';
+
+            bubble.appendChild(mark);
+            bubble.appendChild(text);
+            bubble.appendChild(arrow);
+            $prompts[0].appendChild(bubble);
+        });
+    }
+
+    function removePopBubble(node) {
+        if (node && node.parentNode) { node.parentNode.removeChild(node); }
+    }
+
+    function releasePopBubbles() {
+        if (prefersReducedMotion()) { return; }
+        var layer = document.getElementById('aiBubbleEffects');
+        if (!layer || layer.childNodes.length > 70) { return; }
+        for (var i = 0; i < 14; i++) {
+            var bubble = document.createElement('span');
+            bubble.className = 'ai-pop-bubble';
+            bubble.style.setProperty('--size', (7 + Math.random() * 15).toFixed(1) + 'px');
+            bubble.style.setProperty('--x', (16 + Math.random() * 68).toFixed(1) + '%');
+            bubble.style.setProperty('--y', (38 + Math.random() * 34).toFixed(1) + '%');
+            bubble.style.setProperty('--dx', ((Math.random() - 0.5) * 110).toFixed(1) + 'px');
+            bubble.style.setProperty('--dy', (-55 - Math.random() * 120).toFixed(1) + 'px');
+            bubble.style.setProperty('--delay', (Math.random() * 0.16).toFixed(2) + 's');
+            layer.appendChild(bubble);
+            window.setTimeout(removePopBubble, 1350, bubble);
         }
+    }
+
+    function replayCharacterGreeting() {
+        var character = document.getElementById('aiCharacter');
+        if (!character) { return; }
+        character.classList.remove('is-greeting');
+        void character.offsetWidth;
+        character.classList.add('is-greeting');
+    }
+
+    function fillQueryFromCompanion(example) {
+        if (!example) { return; }
+        var $input = $('#q');
+        $input.val(example);
+        try { $input.trigger('focus'); } catch (e) { /* 输入框仍保留已填入内容 */ }
+        var panel = document.querySelector('.ai-query-panel');
+        if (panel) {
+            panel.classList.remove('is-assist-highlight');
+            void panel.offsetWidth;
+            panel.classList.add('is-assist-highlight');
+        }
+        try { $('#aiCompanionStatus').text('已将「' + example + '」填入查询框'); } catch (e) { /* 状态提示不阻断填词 */ }
+    }
+
+    $('#aiPrompts').on('click', '.ai-prompt-bubble', function () {
+        fillQueryFromCompanion($(this).attr('data-example'));
     });
+
+    $('#aiCharacter').on('click', function () {
+        promptSetIndex = (promptSetIndex + 1) % PROMPT_SETS.length;
+        renderPromptSet(promptSetIndex, true);
+        replayCharacterGreeting();
+        releasePopBubbles();
+        try { $('#aiCompanionStatus').text('已换一组问题，可以继续问我'); } catch (e) { /* 状态提示不阻断刷新 */ }
+    });
+
+    renderPromptSet(0, false);
 
     function escapeHtml(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
