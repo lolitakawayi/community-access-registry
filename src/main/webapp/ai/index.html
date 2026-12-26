@@ -3,159 +3,512 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 功能</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .page { max-width: 1080px; margin: 24px auto; padding: 0 24px; }
-        .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-        .panel h2 { font-size: 17px; margin-bottom: 14px; }
-        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-        .row .form-item { flex: 1; min-width: 200px; margin-bottom: 0; }
-        .row button { width: auto; padding: 10px 22px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #eef0f3; }
-        th { color: #5e6d82; font-weight: 600; }
-        .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
-        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; background: #ecf5ff; color: #409eff; font-size: 12px; }
-        .chips a { display: inline-block; margin: 0 8px 8px 0; padding: 5px 12px; background: #f4f6f9; border-radius: 14px; color: #5e6d82; cursor: pointer; text-decoration: none; font-size: 13px; }
-        .chips a:hover { background: #e6f0ff; color: #409eff; }
-        .result-box { background: #f8fafc; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #5e6d82; }
-    </style>
+    <title>智能分析 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226-2">
 </head>
 <body>
-<header class="topbar">
-    <span>AI 功能（R6）</span>
-    <span><span id="who"></span><a href="../admin/index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
-</header>
-
-<div class="page">
-    <!-- ==================== R6-1 来访事由自动归类 ==================== -->
-    <div class="panel">
-        <h2>来访事由自动归类（R6-1）</h2>
-        <div class="row">
-            <div class="form-item">
-                <label for="reason">来访事由</label>
-                <input type="text" id="reason" placeholder="如：上门维修厨房水管 / 送快递包裹 / 探望父母">
-            </div>
-            <button id="btnClassify" type="button">自动归类</button>
-            <button id="btnBackfill" type="button" style="background:#67c23a;">批量回填未归类记录</button>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
         </div>
-        <div class="result-box" id="classifyResult" style="display:none;"></div>
-        <div class="row" style="margin-top:16px;">
-            <div class="form-item" style="flex:0 0 300px;">
-                <h2 style="font-size:15px;">按类别统计</h2>
-                <table>
-                    <thead><tr><th>类别</th><th>数量</th></tr></thead>
-                    <tbody id="statBody"></tbody>
-                </table>
-            </div>
-            <div class="form-item">
-                <h2 style="font-size:15px;">访客事由归类明细</h2>
-                <table>
-                    <thead><tr><th>姓名</th><th>来访事由</th><th>归类</th><th>来访时间范围</th></tr></thead>
-                    <tbody id="visitorBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== R6-2 自然语言查询 ==================== -->
-    <div class="panel">
-        <h2>自然语言查询（R6-2）</h2>
-        <div class="row">
-            <div class="form-item">
-                <label for="q">自然语言查询语句</label>
-                <input type="text" id="q" placeholder="如：上周晚上8点后所有外来人员记录">
-            </div>
-            <button id="btnQuery" type="button">查询</button>
-        </div>
-        <div class="chips" style="margin-top:8px;">
-            示例：
-            <a data-example="昨天晚上8点后所有外来人员记录">昨天晚上8点后所有外来人员记录</a>
-            <a data-example="本周所有业主进出记录">本周所有业主进出记录</a>
-            <a data-example="最近3天所有人员进出记录">最近3天所有人员进出记录</a>
-        </div>
-        <div class="result-box" id="queryDesc" style="display:none;"></div>
-        <table style="margin-top:12px;">
-            <thead>
-            <tr><th>姓名</th><th>是否业主</th><th>身份证号</th><th>手机号</th><th>进入时间</th><th>离开时间</th></tr>
-            </thead>
-            <tbody id="queryBody"></tbody>
-        </table>
     </div>
 </div>
 
+<header class="topbar">
+    <div class="topbar-left">
+        <a class="brand" href="../admin/index.html" aria-label="返回管理控制台">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-title">智能分析</span>
+    </div>
+    <div class="topbar-right">
+        <span id="who" class="who"></span>
+        <a class="topbar-link" href="../admin/index.html"><span aria-hidden="true">←</span>返回后台</a>
+        <a class="topbar-link topbar-link--ghost" href="#" id="logout">退出登录</a>
+    </div>
+</header>
+
+<main class="page ai-page">
+    <section class="page-head" aria-labelledby="pageTitle">
+        <div class="page-head-copy">
+            <p class="eyebrow">INTELLIGENT INSIGHTS</p>
+            <h1 id="pageTitle">智能分析</h1>
+            <p class="page-head-desc">读懂每一份来访事由，用自然语言快速检索通行记录，让数据更易理解。</p>
+        </div>
+        <div class="head-art" aria-hidden="true">
+            <i class="ha-ring"></i><i class="ha-disc"></i><i class="ha-square"></i><i class="ha-tri"></i>
+        </div>
+    </section>
+
+    <div class="ai-layout">
+    <div class="ai-main">
+    <!-- 来访事由自动归类 -->
+    <section class="panel ai-panel" aria-labelledby="classifyTitle">
+        <div class="panel-head">
+            <div>
+                <p class="panel-kicker">01 / CLASSIFICATION</p>
+                <h2 id="classifyTitle">来访事由自动归类</h2>
+                <p class="panel-desc">输入来访事由，即时识别所属类别；也可查看现有统计与归类明细。</p>
+            </div>
+            <span class="panel-mark" aria-hidden="true"></span>
+        </div>
+
+        <div class="row ai-row">
+            <div class="form-item">
+                <label for="reason">来访事由</label>
+                <input type="text" id="reason" placeholder="如：上门维修厨房水管 / 送快递包裹 / 探望父母" autocomplete="off">
+            </div>
+            <button id="btnClassify" type="button" class="btn btn-primary">自动归类</button>
+            <button id="btnBackfill" type="button" class="btn btn-secondary">批量回填未归类记录</button>
+        </div>
+        <div class="result-box" id="classifyResult" role="status" style="display:none;"></div>
+
+        <div class="ai-insights">
+            <div class="insight-card insight-card--stat">
+                <h3 class="subhead">按类别统计</h3>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>类别</th><th>数量</th></tr></thead>
+                        <tbody id="statBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="insight-card">
+                <h3 class="subhead">访客事由归类明细</h3>
+                <div class="table-scroll">
+                    <table style="min-width: 560px;">
+                        <thead><tr><th>姓名</th><th>来访事由</th><th>归类</th><th>来访时间范围</th></tr></thead>
+                        <tbody id="visitorBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 自然语言查询 -->
+    <section class="panel ai-panel ai-query-panel" aria-labelledby="queryTitle">
+        <div class="panel-head">
+            <div>
+                <p class="panel-kicker">02 / NATURAL LANGUAGE</p>
+                <h2 id="queryTitle">自然语言查询</h2>
+                <p class="panel-desc">用日常语言描述想查找的通行记录，系统会理解条件并返回结果。</p>
+            </div>
+            <span class="panel-mark" aria-hidden="true"></span>
+        </div>
+
+        <div class="row ai-row">
+            <div class="form-item">
+                <label for="q">查询语句</label>
+                <input type="text" id="q" placeholder="如：上周晚上8点后所有外来人员记录" autocomplete="off">
+            </div>
+            <button id="btnQuery" type="button" class="btn btn-primary">查询</button>
+        </div>
+        <p class="ai-query-tip">点击 DeepSeek 助手的气泡，可将问法填入查询框；点一点她，还能换一组灵感。</p>
+        <div class="result-box" id="queryDesc" role="status" style="display:none;"></div>
+        <div class="table-scroll" style="margin-top: 16px;">
+            <table style="min-width: 820px;">
+                <thead>
+                <tr><th>姓名</th><th>是否业主</th><th>身份证号</th><th>手机号</th><th>进入时间</th><th>离开时间</th></tr>
+                </thead>
+                <tbody id="queryBody"></tbody>
+            </table>
+        </div>
+    </section>
+    </div>
+
+    <aside class="ai-companion" aria-label="DeepSeek AI 助手">
+        <div class="ai-companion-inner" id="aiCompanion">
+            <div class="ai-prompt-panel">
+                <p class="ai-prompt-title"><span>试试这样问</span><span class="ai-prompt-title-sub" aria-hidden="true">DEEPSEEK</span></p>
+                <div class="ai-prompts" id="aiPrompts" aria-live="polite"></div>
+            </div>
+            <div class="ai-character-wrap">
+                <button type="button" class="ai-character" id="aiCharacter"
+                        aria-label="DeepSeek AI 助手。点击换一组问题推荐并触发泡泡互动"
+                        title="点我换一组问题">
+                    <span class="ai-character-halo" aria-hidden="true"></span>
+                    <img class="ai-character-img" src="../img/ai/deepseek-assistant.webp"
+                         width="720" height="961" alt="" draggable="false">
+                </button>
+                <p class="ai-character-caption" aria-hidden="true">DeepSeek AI 助手<span>·</span><em>点我换一组</em></p>
+            </div>
+            <div class="ai-sparkles" id="aiBubbleEffects" aria-hidden="true"></div>
+        </div>
+        <p class="sr-only" id="aiCompanionStatus" role="status" aria-live="polite"></p>
+    </aside>
+    </div>
+</main>
+
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
+    var statsId = 0;
+    var visitorsId = 0;
+    var classifyId = 0;
+    var classifyPending = false;
+    var backfillId = 0;
+    var backfillPending = false;
+    var queryId = 0;
+    var queryPending = false;
+    var logoutPending = false;
+    var LOGIN_URL = '../auth/login.html';
+
+    // 所有请求入口和回调隔离异常，任何异常 thenable 只接受第一次完成通知。
+    function safeAlert(message, type) {
+        try { appAlert(message, type); } catch (e) { /* 提示层故障不改变业务忙态 */ }
+    }
+    function requestThen(start, onSuccess, onFail) {
+        var settled = false;
+        function succeed(value) {
+            if (settled) { return; }
+            settled = true;
+            try { onSuccess(value); } catch (e) { /* 回调内部已做状态恢复 */ }
+        }
+        function reject(err) {
+            if (settled) { return; }
+            settled = true;
+            try { onFail(err); } catch (e) { /* 失败展示不能留下未处理异常 */ }
+        }
+        try {
+            var req = start();
+            if (!req || typeof req.then !== 'function') {
+                reject(new Error('请求未完成，请重试'));
+                return;
+            }
+            req.then(succeed, reject);
+        } catch (err) {
+            reject(err);
+        }
+    }
+    function goLogin() {
+        if (!logoutPending) { return; }
+        try { appNavigate(LOGIN_URL); } catch (e) {
+            logoutPending = false;
+            try { $('#logout').attr('aria-busy', 'false'); } catch (ignore) { /* DOM unavailable */ }
+            safeAlert('退出登录跳转失败，请重试', 'error');
+        }
+    }
+
     function loadStatistics() {
-        http.get('/ai/reason', { action: 'statistics' }).then(function (res) {
-            var rows = res.data || [];
-            var html = rows.length === 0 ? '<tr><td colspan="2" class="empty">暂无数据</td></tr>' : '';
-            rows.forEach(function (r) {
-                html += '<tr><td>' + escapeHtml(r.category) + '</td><td>' + r.cnt + '</td></tr>';
-            });
-            $('#statBody').html(html);
-        });
+        var currentId = ++statsId;
+        var $body = $('#statBody');
+        $body.attr('aria-busy', 'true').addClass('pending');
+        function showUnavailable() {
+            if (currentId !== statsId) { return; }
+            try {
+                $body.html('<tr><td colspan="2" class="empty">统计暂未加载，请稍后重试</td></tr>').removeClass('pending').attr('aria-busy', 'false');
+            } catch (e) {
+                try { $body.removeClass('pending').attr('aria-busy', 'false'); } catch (ignore) { /* DOM unavailable */ }
+            }
+        }
+        requestThen(function () {
+            return http.get('/ai/reason', { action: 'statistics' });
+        }, function (res) {
+            if (currentId !== statsId) { return; }
+            try {
+                var rows = res && Array.isArray(res.data) ? res.data : [];
+                var html = rows.length === 0 ? '<tr><td colspan="2" class="empty">暂无数据</td></tr>' : '';
+                rows.forEach(function (r) {
+                    var item = r || {};
+                    html += '<tr><td>' + escapeHtml(item.category) + '</td><td>' + escapeHtml(item.cnt) + '</td></tr>';
+                });
+                $body.html(html).removeClass('pending').attr('aria-busy', 'false');
+            } catch (e) { showUnavailable(); }
+        }, showUnavailable);
     }
 
     function loadVisitors() {
-        http.get('/ai/reason', { action: 'list' }).then(function (res) {
-            var rows = res.data || [];
-            var html = rows.length === 0 ? '<tr><td colspan="4" class="empty">暂无数据</td></tr>' : '';
-            rows.forEach(function (v) {
-                html += '<tr><td>' + escapeHtml(v.name) + '</td>'
-                    + '<td>' + escapeHtml(v.reason) + '</td>'
-                    + '<td><span class="badge">' + escapeHtml(v.category || '未分类') + '</span></td>'
-                    + '<td>' + (v.visit_start || '') + ' ~ ' + (v.visit_end || '') + '</td></tr>';
-            });
-            $('#visitorBody').html(html);
-        });
+        var currentId = ++visitorsId;
+        var $body = $('#visitorBody');
+        $body.attr('aria-busy', 'true').addClass('pending');
+        function showUnavailable() {
+            if (currentId !== visitorsId) { return; }
+            try {
+                $body.html('<tr><td colspan="4" class="empty">访客明细暂未加载，请稍后重试</td></tr>').removeClass('pending').attr('aria-busy', 'false');
+            } catch (e) {
+                try { $body.removeClass('pending').attr('aria-busy', 'false'); } catch (ignore) { /* DOM unavailable */ }
+            }
+        }
+        requestThen(function () {
+            return http.get('/ai/reason', { action: 'list' });
+        }, function (res) {
+            if (currentId !== visitorsId) { return; }
+            try {
+                var rows = res && Array.isArray(res.data) ? res.data : [];
+                var html = rows.length === 0 ? '<tr><td colspan="4" class="empty">暂无数据</td></tr>' : '';
+                rows.forEach(function (v) {
+                    var item = v || {};
+                    html += '<tr><td>' + escapeHtml(item.name) + '</td>'
+                        + '<td>' + escapeHtml(item.reason) + '</td>'
+                        + '<td><span class="badge">' + escapeHtml(item.category || '未分类') + '</span></td>'
+                        + '<td>' + escapeHtml(item.enter_time) + ' ~ ' + escapeHtml(item.leave_time) + '</td></tr>';
+                });
+                $body.html(html).removeClass('pending').attr('aria-busy', 'false');
+            } catch (e) { showUnavailable(); }
+        }, showUnavailable);
     }
 
-    function refreshAi() { loadStatistics(); loadVisitors(); }
+    function refreshAi() {
+        try { loadStatistics(); } catch (e) { /* 统计面板独立失败 */ }
+        try { loadVisitors(); } catch (e) { /* 访客面板独立失败 */ }
+    }
 
     $('#btnClassify').on('click', function () {
+        if (classifyPending) { return; }
         var reason = $('#reason').val().trim();
         if (!reason) { appAlert('请输入来访事由', 'warning'); return; }
-        http.post('/ai/reason', { action: 'classify', reason: reason }).then(function (res) {
-            $('#classifyResult').html('来访事由「' + escapeHtml(res.data.reason) + '」自动归类为：<span class="badge">' + escapeHtml(res.data.category) + '</span>').show();
-        }).catch(function (err) { appAlert((err && err.message) || '归类失败', 'error'); });
+        var currentId = ++classifyId;
+        classifyPending = true;
+        $('#btnClassify').prop('disabled', true).attr('aria-busy', 'true');
+        $('#classifyResult').removeClass('pending').attr('aria-busy', 'true').empty().hide();
+        function finish() {
+            classifyPending = false;
+            try { $('#btnClassify').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+        }
+        function clearResult() {
+            try { $('#classifyResult').attr('aria-busy', 'false').empty().hide(); } catch (e) { /* DOM unavailable */ }
+        }
+        function fail(err) {
+            if (currentId !== classifyId || classifyPending === false) { return; }
+            finish();
+            clearResult();
+            safeAlert((err && err.message) || '归类失败', 'error');
+        }
+        requestThen(function () {
+            return http.post('/ai/reason', { action: 'classify', reason: reason });
+        }, function (res) {
+            if (currentId !== classifyId || classifyPending === false) { return; }
+            finish();
+            try {
+                var data = res && res.data ? res.data : {};
+                $('#classifyResult').html('来访事由「' + escapeHtml(data.reason) + '」自动归类为：<span class="badge">' + escapeHtml(data.category) + '</span>').attr('aria-busy', 'false').show();
+            } catch (renderErr) {
+                finish();
+                clearResult();
+                safeAlert('归类结果显示失败，请重试', 'error');
+            }
+        }, fail);
     });
 
+    function finishBackfill(currentId) {
+        if (currentId !== backfillId) { return false; }
+        backfillPending = false;
+        try { $('#btnBackfill').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+        return true;
+    }
+
     $('#btnBackfill').on('click', function () {
-        appConfirm('将按关键词规则自动归类所有未归类访客事由，是否继续？').then(function (ok) {
-            if (!ok) return;
-            http.post('/ai/reason', { action: 'backfill' }).then(function (res) {
-                appAlert(res.message, 'success'); refreshAi();
-            }).catch(function (err) { appAlert((err && err.message) || '回填失败', 'error'); });
-        });
+        if (backfillPending) { return; }
+        var currentId = ++backfillId;
+        backfillPending = true;
+        $('#btnBackfill').prop('disabled', true).attr('aria-busy', 'true');
+        function confirmFailed() {
+            if (finishBackfill(currentId)) { safeAlert('回填确认未完成，请重试', 'error'); }
+        }
+        requestThen(function () {
+            return appConfirm('将按关键词规则自动归类所有未归类访客事由，是否继续？');
+        }, function (ok) {
+            if (currentId !== backfillId) { return; }
+            if (!ok) { finishBackfill(currentId); return; }
+            requestThen(function () {
+                return http.post('/ai/reason', { action: 'backfill' });
+            }, function (res) {
+                if (!finishBackfill(currentId)) { return; }
+                var message = '回填完成';
+                try { message = (res && res.message) || message; } catch (e) { message = '回填结果无法显示，请刷新页面查看'; }
+                safeAlert(message, 'success');
+                refreshAi();
+            }, function (err) {
+                if (!finishBackfill(currentId)) { return; }
+                var message = '回填失败';
+                try { message = (err && err.message) || message; } catch (e) { /* keep default */ }
+                safeAlert(message, 'error');
+            });
+        }, confirmFailed);
     });
 
     $('#btnQuery').on('click', function () {
+        if (queryPending) { return; }
         var q = $('#q').val().trim();
         if (!q) { appAlert('请输入自然语言查询语句', 'warning'); return; }
-        http.get('/ai/query', { action: 'query', q: q }).then(function (res) {
-            $('#queryDesc').html('系统理解：' + escapeHtml(res.data.description) + '　共 ' + res.data.count + ' 条记录').show();
-            var rows = res.data.rows || [];
-            var html = rows.length === 0 ? '<tr><td colspan="6" class="empty">无符合条件的记录</td></tr>' : '';
-            rows.forEach(function (r) {
-                html += '<tr><td>' + escapeHtml(r.name) + '</td>'
-                    + '<td>' + (r.is_owner == 1 ? '业主' : '非业主') + '</td>'
-                    + '<td>' + (r.id_card || '') + '</td>'
-                    + '<td>' + (r.phone || '') + '</td>'
-                    + '<td>' + (r.enter_time || '') + '</td>'
-                    + '<td>' + (r.leave_time || '') + '</td></tr>';
-            });
-            $('#queryBody').html(html);
-        }).catch(function (err) { appAlert((err && err.message) || '查询失败', 'error'); });
+        var currentId = ++queryId;
+        queryPending = true;
+        $('#btnQuery').prop('disabled', true).attr('aria-busy', 'true');
+        $('#queryDesc').removeClass('pending').attr('aria-busy', 'true').empty().hide();
+        $('#queryBody').attr('aria-busy', 'true').addClass('pending').html('<tr><td colspan="6" class="empty">正在查询…</td></tr>');
+        function finish() {
+            queryPending = false;
+            try { $('#btnQuery').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+        }
+        function fail(err, renderFailed) {
+            if (currentId !== queryId || (queryPending === false && !renderFailed)) { return; }
+            queryPending = false;
+            finish();
+            try { $('#queryDesc').attr('aria-busy', 'false').empty().hide(); } catch (e) { /* DOM unavailable */ }
+            try {
+                $('#queryBody').html('<tr><td colspan="6" class="empty">' + (renderFailed ? '查询完成，但结果显示失败，请重试' : '查询失败，请重新查询') + '</td></tr>').removeClass('pending').attr('aria-busy', 'false');
+            } catch (e) {
+                try { $('#queryBody').removeClass('pending').attr('aria-busy', 'false'); } catch (ignore) { /* DOM unavailable */ }
+            }
+            if (!renderFailed) {
+                var message = '查询失败';
+                try { message = (err && err.message) || message; } catch (e) { /* keep default */ }
+                safeAlert(message, 'error');
+            } else { safeAlert('查询结果显示失败，请重试', 'error'); }
+        }
+        requestThen(function () {
+            return http.get('/ai/query', { action: 'query', q: q });
+        }, function (res) {
+            if (currentId !== queryId || queryPending === false) { return; }
+            try {
+                var data = res && res.data ? res.data : {};
+                var rows = Array.isArray(data.rows) ? data.rows : [];
+                var summary = '系统理解：' + escapeHtml(data.description) + '　共 ' + escapeHtml(data.count) + ' 条记录';
+                var html = rows.length === 0 ? '<tr><td colspan="6" class="empty">无符合条件的记录</td></tr>' : '';
+                rows.forEach(function (r) {
+                    html += '<tr><td>' + escapeHtml(r && r.name) + '</td>'
+                        + '<td>' + (r && r.is_owner == 1 ? '业主' : '非业主') + '</td>'
+                        + '<td>' + escapeHtml(r && r.id_card) + '</td>'
+                        + '<td>' + escapeHtml(r && r.phone) + '</td>'
+                        + '<td>' + escapeHtml(r && r.enter_time) + '</td>'
+                        + '<td>' + escapeHtml(r && r.leave_time) + '</td></tr>';
+                });
+                finish();
+                $('#queryDesc').html(summary).attr('aria-busy', 'false').show();
+                $('#queryBody').html(html).removeClass('pending').attr('aria-busy', 'false');
+            } catch (renderErr) {
+                fail(renderErr, true);
+            }
+        }, function (err) { fail(err, false); });
     });
 
-    $('.chips [data-example]').on('click', function () {
-        $('#q').val($(this).data('example'));
-        $('#btnQuery').trigger('click');
+    $('#q').on('keydown', function (e) {
+        var native = e.originalEvent || e;
+        if (e.key === 'Enter' && !native.isComposing && !e.altKey && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            if (!queryPending) { $('#btnQuery').trigger('click'); }
+        }
     });
+
+    /* DeepSeek 助手：问题灵感气泡、点击角色换一组、点击气泡填入查询框。 */
+    var PROMPT_SETS = [
+        [
+            '昨天晚上8点后所有外来人员记录',
+            '本周所有业主进出记录',
+            '最近3天所有人员进出记录'
+        ],
+        [
+            '上周晚上8点后所有外来人员记录',
+            '今天上午8点后所有人员进出记录',
+            '最近7天所有外来人员进出记录'
+        ],
+        [
+            '本月所有外来人员进出记录',
+            '昨天下午3点后所有人员进出记录',
+            '本周晚上8点后所有业主进出记录'
+        ]
+    ];
+    var promptSetIndex = 0;
+
+    function renderPromptSet(index, animate) {
+        var $prompts = $('#aiPrompts');
+        if (!$prompts.length) { return; }
+        var examples = PROMPT_SETS[index] || PROMPT_SETS[0];
+        $prompts.empty();
+        examples.forEach(function (example, i) {
+            var bubble = document.createElement('button');
+            bubble.type = 'button';
+            bubble.className = 'ai-prompt-bubble' + (animate ? ' is-renewing' : '');
+            bubble.setAttribute('data-example', example);
+            bubble.style.setProperty('--i', String(i));
+
+            var mark = document.createElement('span');
+            mark.className = 'ai-prompt-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            mark.textContent = '0' + (i + 1);
+
+            var text = document.createElement('span');
+            text.className = 'ai-prompt-text';
+            text.textContent = example;
+
+            var arrow = document.createElement('span');
+            arrow.className = 'ai-prompt-arrow';
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '↗';
+
+            bubble.appendChild(mark);
+            bubble.appendChild(text);
+            bubble.appendChild(arrow);
+            $prompts[0].appendChild(bubble);
+        });
+    }
+
+    function removePopBubble(node) {
+        if (node && node.parentNode) { node.parentNode.removeChild(node); }
+    }
+
+    function releasePopBubbles() {
+        if (prefersReducedMotion()) { return; }
+        var layer = document.getElementById('aiBubbleEffects');
+        if (!layer || layer.childNodes.length > 70) { return; }
+        for (var i = 0; i < 14; i++) {
+            var bubble = document.createElement('span');
+            bubble.className = 'ai-pop-bubble';
+            bubble.style.setProperty('--size', (7 + Math.random() * 15).toFixed(1) + 'px');
+            bubble.style.setProperty('--x', (16 + Math.random() * 68).toFixed(1) + '%');
+            bubble.style.setProperty('--y', (38 + Math.random() * 34).toFixed(1) + '%');
+            bubble.style.setProperty('--dx', ((Math.random() - 0.5) * 110).toFixed(1) + 'px');
+            bubble.style.setProperty('--dy', (-55 - Math.random() * 120).toFixed(1) + 'px');
+            bubble.style.setProperty('--delay', (Math.random() * 0.16).toFixed(2) + 's');
+            layer.appendChild(bubble);
+            window.setTimeout(removePopBubble, 1350, bubble);
+        }
+    }
+
+    function replayCharacterGreeting() {
+        var character = document.getElementById('aiCharacter');
+        if (!character) { return; }
+        character.classList.remove('is-greeting');
+        void character.offsetWidth;
+        character.classList.add('is-greeting');
+    }
+
+    function fillQueryFromCompanion(example) {
+        if (!example) { return; }
+        var $input = $('#q');
+        $input.val(example);
+        try { $input.trigger('focus'); } catch (e) { /* 输入框仍保留已填入内容 */ }
+        var panel = document.querySelector('.ai-query-panel');
+        if (panel) {
+            panel.classList.remove('is-assist-highlight');
+            void panel.offsetWidth;
+            panel.classList.add('is-assist-highlight');
+        }
+        try { $('#aiCompanionStatus').text('已将「' + example + '」填入查询框'); } catch (e) { /* 状态提示不阻断填词 */ }
+    }
+
+    $('#aiPrompts').on('click', '.ai-prompt-bubble', function () {
+        fillQueryFromCompanion($(this).attr('data-example'));
+    });
+
+    $('#aiCharacter').on('click', function () {
+        promptSetIndex = (promptSetIndex + 1) % PROMPT_SETS.length;
+        renderPromptSet(promptSetIndex, true);
+        replayCharacterGreeting();
+        releasePopBubbles();
+        try { $('#aiCompanionStatus').text('已换一组问题，可以继续问我'); } catch (e) { /* 状态提示不阻断刷新 */ }
+    });
+
+    renderPromptSet(0, false);
 
     function escapeHtml(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -165,17 +518,22 @@
 
     refreshAi();
 
-    http.get('/auth/me').then(function (res) {
-        $('#who').text('当前管理员：' + res.data.username);
-    }).catch(function () { $('#who').text(''); });
+    requestThen(function () {
+        return http.get('/auth/me');
+    }, function (res) {
+        try { $('#who').text('当前管理员：' + ((res && res.data && res.data.username) || '')); } catch (e) { /* DOM unavailable */ }
+    }, function () {
+        try { $('#who').text(''); } catch (e) { /* DOM unavailable */ }
+    });
 
     $('#logout').on('click', function (e) {
         e.preventDefault();
-        http.post('/auth/logout').then(function () {
-            window.location.href = '../auth/login.html';
-        }).catch(function () {
-            window.location.href = '../auth/login.html';
-        });
+        if (logoutPending) { return; }
+        logoutPending = true;
+        try { $('#logout').attr('aria-busy', 'true'); } catch (err) { /* DOM unavailable */ }
+        requestThen(function () {
+            return http.post('/auth/logout');
+        }, goLogin, goLogin);
     });
 </script>
 </body>

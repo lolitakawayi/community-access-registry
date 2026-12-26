@@ -3,138 +3,322 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>楼栋信息管理</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <style>
-        .page { max-width: 960px; margin: 24px auto; padding: 0 24px; }
-        .panel { background: #fff; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-        .panel h2 { font-size: 17px; margin-bottom: 14px; }
-        .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-        .row .form-item { flex: 1; min-width: 180px; margin-bottom: 0; }
-        .row button { width: auto; padding: 10px 22px; }
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef0f3; }
-        th { color: #5e6d82; font-weight: 600; }
-        .link { color: #409eff; cursor: pointer; margin-right: 10px; text-decoration: none; }
-        .link.danger { color: #f56c6c; }
-        .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
-    </style>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>楼栋信息管理 · 澜庭社区</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/common.css?v=20261226-2">
 </head>
 <body>
+<div class="page-veil is-entering" id="pageVeil" aria-hidden="true">
+    <div class="veil-layer veil-layer-1"></div>
+    <div class="veil-layer veil-layer-2"></div>
+    <div class="veil-layer veil-layer-3"></div>
+    <div class="veil-layer veil-layer-4">
+        <div class="veil-brand">
+            <span class="veil-brand-mark"></span>
+            <span><span class="veil-brand-name">澜庭社区</span><br><span class="veil-brand-sub">LANTING RESIDENCE</span></span>
+        </div>
+    </div>
+</div>
+
 <header class="topbar">
-    <span>楼栋信息管理（R1-3）</span>
-    <span><span id="who"></span><a href="index.html">返回后台</a><a href="#" id="logout">退出登录</a></span>
+    <div class="topbar-left">
+        <a class="brand" href="index.html" aria-label="返回管理控制台">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text"><span class="brand-name">澜庭社区</span><span class="brand-sub">LANTING RESIDENCE</span></span>
+        </a>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-title">楼栋管理</span>
+    </div>
+    <div class="topbar-right">
+        <span id="who" class="who"></span>
+        <a class="topbar-link" href="index.html"><span aria-hidden="true">←</span>返回后台</a>
+        <a class="topbar-link topbar-link--ghost" href="#" id="logout">退出登录</a>
+    </div>
 </header>
 
-<div class="page">
-    <div class="panel">
-        <h2 id="formTitle">新增楼栋</h2>
-        <input type="hidden" id="id">
-        <div class="row">
-            <div class="form-item">
-                <label for="name">楼栋名称</label>
-                <input type="text" id="name" placeholder="如：4号楼">
-            </div>
-            <div class="form-item">
-                <label for="code">楼栋编号</label>
-                <input type="text" id="code" placeholder="如：A04">
-            </div>
-            <button id="btnSave" type="button">保存</button>
-            <button id="btnReset" type="button" style="background:#909399;">重置</button>
+<main class="page">
+    <section class="page-head" aria-labelledby="pageTitle">
+        <div class="page-head-copy">
+            <p class="eyebrow">BUILDING DIRECTORY</p>
+            <h1 id="pageTitle">楼栋信息</h1>
+            <p class="page-head-desc">建立清晰准确的楼宇档案，让每处居所都有据可循。</p>
         </div>
-        <p class="hint">楼栋名称与编号需保持唯一（R1-3 唯一性处理）。</p>
-    </div>
+        <div class="head-art" aria-hidden="true">
+            <i class="ha-ring"></i><i class="ha-disc"></i><i class="ha-square"></i><i class="ha-tri"></i>
+        </div>
+    </section>
 
-    <div class="panel">
-        <h2>楼栋列表</h2>
-        <div class="row" style="margin-bottom:14px;">
-            <div class="form-item">
-                <input type="text" id="keyword" placeholder="按名称 / 编号模糊查询">
+    <div class="workspace-grid">
+        <section class="panel add-panel" aria-labelledby="addTitle">
+            <div class="panel-head">
+                <div>
+                    <p class="panel-kicker">NEW BUILDING</p>
+                    <h2 id="addTitle">新增楼栋</h2>
+                    <p class="panel-desc">登记新的楼栋，完善社区楼宇档案。</p>
+                </div>
+                <span class="panel-mark" aria-hidden="true"></span>
             </div>
-            <button id="btnSearch" type="button">查询</button>
+
+            <div class="form-stack">
+                <div class="form-item">
+                    <label for="name">楼栋名称</label>
+                    <input type="text" id="name" placeholder="如：4号楼" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="code">楼栋编号</label>
+                    <input type="text" id="code" placeholder="如：A04" autocomplete="off">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button id="btnSave" type="button" class="btn btn-primary">保存</button>
+                <button id="btnReset" type="button" class="btn btn-ghost">重置</button>
+            </div>
+            <p class="hint">楼栋名称与编号在系统中保持唯一，请按实际楼栋信息填写。</p>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="listTitle">
+            <div class="panel-head">
+                <div>
+                    <p class="panel-kicker">DIRECTORY</p>
+                    <h2 id="listTitle">楼栋列表</h2>
+                    <p class="panel-desc">查看、编辑或移除已有楼栋。</p>
+                </div>
+                <span class="panel-mark" aria-hidden="true"></span>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <label for="keyword" class="sr-only">查询楼栋</label>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="text" id="keyword" placeholder="按名称 / 编号模糊查询" autocomplete="off">
+                </div>
+                <button id="btnSearch" type="button" class="btn btn-navy">查询</button>
+            </div>
+
+            <div class="table-scroll" role="region" aria-label="楼栋列表" tabindex="0">
+                <table style="min-width: 560px;">
+                    <thead>
+                    <tr><th>ID</th><th>楼栋名称</th><th>楼栋编号</th><th>创建时间</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="tbody" aria-live="polite" aria-busy="false"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- 编辑楼栋弹窗 -->
+<div class="form-modal-mask" id="editMask">
+    <div class="form-modal" role="dialog" aria-modal="true" aria-labelledby="editBuildingTitle">
+        <div class="form-modal-header">
+            <span class="form-modal-title" id="editBuildingTitle">编辑楼栋</span>
+            <button type="button" class="form-modal-close" id="editClose" aria-label="关闭">&times;</button>
         </div>
-        <table>
-            <thead>
-            <tr><th>ID</th><th>楼栋名称</th><th>楼栋编号</th><th>创建时间</th><th>操作</th></tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-        </table>
+        <div class="form-modal-body">
+            <input type="hidden" id="editId">
+            <div class="form-stack">
+                <div class="form-item">
+                    <label for="editName">楼栋名称</label>
+                    <input type="text" id="editName" placeholder="如：4号楼" autocomplete="off">
+                </div>
+                <div class="form-item">
+                    <label for="editCode">楼栋编号</label>
+                    <input type="text" id="editCode" placeholder="如：A04" autocomplete="off">
+                </div>
+            </div>
+        </div>
+        <div class="form-modal-footer">
+            <button type="button" class="app-modal-btn secondary" id="editCancel">取消</button>
+            <button type="button" class="app-modal-btn primary" id="editSave">保存</button>
+        </div>
     </div>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
 <script src="../js/lib/axios.min.js"></script>
-<script src="../js/common.js"></script>
+<script src="../js/common.js?v=20261226"></script>
 <script>
-    var editingId = null;
+    var listId = 0;
+    var addPending = false;
+    var editPending = false;
+    var deletePending = false;
+    var editReturnFocus = null;
 
-    function loadList(keyword) {
+    function setListPending(busy) {
+        $('#tbody').toggleClass('pending', busy).attr('aria-busy', busy ? 'true' : 'false');
+        $('#btnSearch').prop('disabled', busy).attr('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function loadList(keyword, focusId) {
+        var currentId = ++listId;
+        setListPending(true);
         http.get('/admin/building', { action: 'list', keyword: keyword || '' }).then(function (res) {
-            var rows = res.data || [];
-            var html = '';
-            if (rows.length === 0) {
-                html = '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+            if (currentId !== listId) { return; }
+            try {
+                var rows = res && Array.isArray(res.data) ? res.data : [];
+                var html = '';
+                if (rows.length === 0) {
+                    html = '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+                }
+                rows.forEach(function (b) {
+                    if (!b) { return; }
+                    html += '<tr data-id="' + attr(b.id) + '"'
+                        + ' data-name="' + attr(b.building_name) + '"'
+                        + ' data-code="' + attr(b.building_code) + '">'
+                        + '<td>' + escapeHtml(b.id) + '</td>'
+                        + '<td>' + escapeHtml(b.building_name) + '</td>'
+                        + '<td>' + escapeHtml(b.building_code) + '</td>'
+                        + '<td>' + escapeHtml(b.created_at) + '</td>'
+                        + '<td><button type="button" class="link" data-edit>编辑</button>'
+                        + '<button type="button" class="link danger" data-del>删除</button></td>'
+                        + '</tr>';
+                });
+                $('#tbody').html(html);
+                if (focusId != null) {
+                    var $target = $('#tbody tr[data-id]').filter(function () {
+                        return $(this).attr('data-id') === String(focusId);
+                    }).find('[data-edit]').first();
+                    if ($target.length) { $target.trigger('focus'); }
+                    else { $('#btnSearch').trigger('focus'); }
+                }
+            } catch (renderErr) {
+                appAlert('楼栋列表显示失败，请重试', 'error');
             }
-            rows.forEach(function (b) {
-                html += '<tr>'
-                    + '<td>' + b.id + '</td>'
-                    + '<td>' + escapeHtml(b.building_name) + '</td>'
-                    + '<td>' + escapeHtml(b.building_code) + '</td>'
-                    + '<td>' + (b.created_at || '') + '</td>'
-                    + '<td><a class="link" data-edit data-id="' + b.id + '">编辑</a>'
-                    + '<a class="link danger" data-del data-id="' + b.id + '">删除</a></td>'
-                    + '</tr>';
-            });
-            $('#tbody').html(html);
-        }).catch(function (err) {
+            if (currentId === listId) { setListPending(false); }
+        }, function (err) {
+            if (currentId !== listId) { return; }
+            setListPending(false);
             appAlert((err && err.message) || '加载失败', 'error');
         });
     }
 
     function resetForm() {
-        editingId = null;
-        $('#id').val('');
         $('#name').val('');
         $('#code').val('');
-        $('#formTitle').text('新增楼栋');
+    }
+
+    function setAddPending(busy) {
+        addPending = busy;
+        $('#btnSave, #btnReset').prop('disabled', busy);
+        $('#btnSave').attr('aria-busy', busy ? 'true' : 'false');
     }
 
     $('#btnSave').on('click', function () {
+        if (addPending) { return; }
         var name = $('#name').val().trim();
         var code = $('#code').val().trim();
         if (!name || !code) { appAlert('请填写楼栋名称与编号', 'warning'); return; }
-        if (editingId == null) {
-            http.post('/admin/building', { action: 'add', name: name, code: code }).then(function (res) {
-                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { appAlert((err && err.message) || '新增失败', 'error'); });
-        } else {
-            http.post('/admin/building', { action: 'update', id: editingId, name: name, code: code }).then(function (res) {
-                appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
-            }).catch(function (err) { appAlert((err && err.message) || '修改失败', 'error'); });
-        }
+        setAddPending(true);
+        http.post('/admin/building', { action: 'add', name: name, code: code }).then(function (res) {
+            if (!addPending) { return; }
+            setAddPending(false);
+            appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
+        }, function (err) {
+            if (!addPending) { return; }
+            setAddPending(false);
+            appAlert((err && err.message) || '新增失败', 'error');
+        });
     });
 
-    $('#btnReset').on('click', resetForm);
+    $('#btnReset').on('click', function () {
+        if (addPending) { return; }
+        resetForm();
+    });
     $('#btnSearch').on('click', function () { loadList($('#keyword').val()); });
 
+    function openEdit($tr) {
+        if (editPending || deletePending) { return; }
+        editReturnFocus = $tr.find('[data-edit]');
+        $('#editId').val($tr.attr('data-id'));
+        $('#editName').val($tr.attr('data-name'));
+        $('#editCode').val($tr.attr('data-code'));
+        $('#editMask').addClass('show');
+        $('#editName').trigger('focus');
+    }
+
+    function setEditPending(busy) {
+        editPending = busy;
+        $('#editSave, #editClose, #editCancel').prop('disabled', busy);
+        $('#editSave').attr('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function closeEdit(restoreFocus) {
+        if (editPending) { return; }
+        if (!$('#editMask').hasClass('show')) { return; }
+        $('#editMask').removeClass('show');
+        var target = editReturnFocus;
+        editReturnFocus = null;
+        if (restoreFocus !== false && target && document.body.contains(target[0])) { target.trigger('focus'); }
+    }
+
     $('#tbody').on('click', '[data-edit]', function () {
-        var id = $(this).data('id');
-        editingId = id;
-        var name = $(this).closest('tr').find('td').eq(1).text();
-        var code = $(this).closest('tr').find('td').eq(2).text();
-        $('#id').val(id);
-        $('#name').val(name);
-        $('#code').val(code);
-        $('#formTitle').text('编辑楼栋（ID ' + id + '）');
+        openEdit($(this).closest('tr'));
     });
 
+    $('#editMask').on('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); closeEdit(); return; }
+        if (e.key !== 'Tab') { return; }
+        var focusable = $(this).find('input:not([type="hidden"]):enabled, select:enabled, textarea:enabled, button:enabled').filter(':visible');
+        if (focusable.length === 0) { return; }
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    $('#editSave').on('click', function () {
+        if (editPending) { return; }
+        var name = $('#editName').val().trim();
+        var code = $('#editCode').val().trim();
+        if (!name || !code) { appAlert('请填写楼栋名称与编号', 'warning'); return; }
+        var updatedId = $('#editId').val();
+        setEditPending(true);
+        http.post('/admin/building', { action: 'update', id: updatedId, name: name, code: code }).then(function (res) {
+            if (!editPending) { return; }
+            setEditPending(false);
+            var keyword = $('#keyword').val();
+            appAlert(res.message, 'success');
+            closeEdit(false);
+            loadList(keyword, updatedId);
+        }, function (err) {
+            if (!editPending) { return; }
+            setEditPending(false);
+            appAlert((err && err.message) || '修改失败', 'error');
+        });
+    });
+
+    $('#editClose, #editCancel').on('click', function () { closeEdit(); });
+    $('#editMask').on('click', function (e) {
+        if (e.target === this) { closeEdit(); }
+    });
+
+    function setDeletePending(busy) {
+        deletePending = busy;
+        $('#tbody').attr('aria-busy', busy ? 'true' : 'false');
+    }
+
     $('#tbody').on('click', '[data-del]', function () {
-        var id = $(this).data('id');
+        if (deletePending || editPending) { return; }
+        var id = $(this).closest('tr').attr('data-id');
+        setDeletePending(true);
         appConfirm('确定删除该楼栋吗？删除后将无法恢复。').then(function (ok) {
-            if (!ok) return;
+            if (!ok) { setDeletePending(false); return; }
             http.post('/admin/building', { action: 'delete', id: id }).then(function (res) {
+                if (!deletePending) { return; }
+                setDeletePending(false);
                 appAlert(res.message, 'success'); loadList($('#keyword').val());
-            }).catch(function (err) { appAlert((err && err.message) || '删除失败', 'error'); });
+            }, function (err) {
+                if (!deletePending) { return; }
+                setDeletePending(false);
+                appAlert((err && err.message) || '删除失败', 'error');
+            });
+        }, function () {
+            if (!deletePending) { return; }
+            setDeletePending(false);
+            appAlert('删除确认未完成，请重试', 'error');
         });
     });
 
@@ -142,6 +326,10 @@
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
+    }
+
+    function attr(s) {
+        return escapeHtml(s);
     }
 
     loadList('');
@@ -153,9 +341,9 @@
     $('#logout').on('click', function (e) {
         e.preventDefault();
         http.post('/auth/logout').then(function () {
-            window.location.href = '../auth/login.html';
+            appNavigate('../auth/login.html');
         }).catch(function () {
-            window.location.href = '../auth/login.html';
+            appNavigate('../auth/login.html');
         });
     });
 </script>

@@ -12,10 +12,16 @@ import java.util.Map;
 public class VisitorAiDao extends BaseDao {
 
     public List<Map<String, Object>> list() {
-        return queryList("SELECT id, name, id_card, phone, reason, category, "
-                + "DATE_FORMAT(visit_start, '%Y-%m-%d %H:%i:%s') AS visit_start, "
-                + "DATE_FORMAT(visit_end, '%Y-%m-%d %H:%i:%s') AS visit_end "
-                + "FROM visitor ORDER BY id DESC");
+        // 来访时间范围取自独立门禁（access_record）登记的进入/离开时间，而非访客自行填写的时间。
+        return queryList("SELECT v.id, v.name, v.id_card, v.phone, v.reason, v.category, "
+                + "DATE_FORMAT(a.enter_time, '%Y-%m-%d %H:%i:%s') AS enter_time, "
+                + "DATE_FORMAT(a.leave_time, '%Y-%m-%d %H:%i:%s') AS leave_time "
+                + "FROM visitor v "
+                + "LEFT JOIN access_record a ON a.id = ("
+                + "  SELECT r.id FROM access_record r "
+                + "  WHERE r.id_card = v.id_card AND r.is_owner = 0 "
+                + "  ORDER BY r.enter_time DESC, r.id DESC LIMIT 1) "
+                + "ORDER BY v.id DESC");
     }
 
     /** 查询尚未归类（category 为空）的访客记录，供自动归类回填。 */
