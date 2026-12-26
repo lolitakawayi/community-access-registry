@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>管理员登录</title>
     <link rel="stylesheet" href="../css/common.css">
+    <style>
+        .login-box button:focus-visible, .login-box input:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+        .login-box button:disabled { opacity: .65; cursor: not-allowed; }
+        .login-box .msg { min-height: 21px; }
+    </style>
 </head>
 <body>
 <div class="login-box">
@@ -35,47 +40,95 @@
 <script src="../js/common.js"></script>
 <script>
     $(function () {
-        $('#loginBtn').prop('disabled', true);
+        var pending = false;
+        var redirecting = false;
+        var attemptId = 0;
 
         function checkReady() {
-            $('#loginBtn').prop('disabled', $('#username').val().trim() === '' ||
-                $('#password').val() === '' || $('#usbKey')[0].files.length === 0);
+            if (redirecting) {
+                $('#loginBtn').prop('disabled', true).attr('aria-busy', 'false');
+                return;
+            }
+            $('#loginBtn').prop('disabled', pending || $('#username').val().trim() === '' ||
+                $('#password').val() === '' || $('#usbKey')[0].files.length === 0)
+                .attr('aria-busy', pending ? 'true' : 'false');
+        }
+        function finishAttempt(currentId) {
+            if (currentId !== attemptId || !pending) { return false; }
+            pending = false;
+            checkReady();
+            return true;
         }
         $('#username, #password, #usbKey').on('input change', checkReady);
+        checkReady();
 
         $('#loginForm').on('submit', function (e) {
             e.preventDefault();
+            if (pending || redirecting) { return; }
 
             var file = $('#usbKey')[0].files[0];
             if (!file) {
                 $('#msg').css('color', '#f56c6c').text('请选择优盾文件（优盘中的 usbkey.txt）');
                 return;
             }
+            var username = $('#username').val().trim();
+            var password = $('#password').val();
+            var currentId = ++attemptId;
+            pending = true;
+            checkReady();
+            $('#msg').css('color', '#e6a23c').text('正在读取并验证账号、密码与优盾…');
 
             var reader = new FileReader();
             reader.onload = function () {
+                if (currentId !== attemptId || !pending) { return; }
                 var usbKey = String(reader.result || '');
-                $('#msg').css('color', '#e6a23c').text('正在验证账号、密码与优盾…');
-                $('#loginBtn').prop('disabled', true);
-
                 http.post('/auth/login', {
-                    username: $('#username').val().trim(),
-                    password: $('#password').val(),
+                    username: username,
+                    password: password,
                     usbKey: usbKey
                 }).then(function (res) {
-                    $('#msg').css('color', '#67c23a').text('登录成功，正在进入后台…');
-                    setTimeout(function () {
-                        window.location.href = '../admin/index.html';
-                    }, 600);
-                }).catch(function (err) {
+                    if (currentId !== attemptId || !pending) { return; }
+                    try {
+                        pending = false;
+                        redirecting = true;
+                        checkReady();
+                        $('#msg').css('color', '#67c23a').text('登录成功，正在进入后台…');
+                        setTimeout(function () {
+                            if (!redirecting) { return; }
+                            try {
+                                window.location.href = '../admin/index.html';
+                            } catch (navErr) {
+                                redirecting = false;
+                                pending = false;
+                                checkReady();
+                                $('#msg').css('color', '#f56c6c').text('登录成功，但页面跳转未完成，请重新登录');
+                            }
+                        }, 600);
+                    } catch (renderErr) {
+                        redirecting = false;
+                        pending = false;
+                        try { checkReady(); } catch (e) { $('#loginBtn').prop('disabled', false).attr('aria-busy', 'false'); }
+                        $('#msg').css('color', '#f56c6c').text('登录状态显示失败，请重试');
+                    }
+                }, function (err) {
+                    if (!finishAttempt(currentId)) { return; }
                     $('#msg').css('color', '#f56c6c').text((err && err.message) || '登录失败，请重试');
-                    $('#loginBtn').prop('disabled', false);
                 });
             };
             reader.onerror = function () {
+                if (!finishAttempt(currentId)) { return; }
                 $('#msg').css('color', '#f56c6c').text('读取优盾文件失败，请重新选择');
             };
-            reader.readAsText(file);
+            reader.onabort = function () {
+                if (!finishAttempt(currentId)) { return; }
+                $('#msg').css('color', '#f56c6c').text('读取优盾文件已取消，请重新选择');
+            };
+            try {
+                reader.readAsText(file);
+            } catch (err) {
+                if (!finishAttempt(currentId)) { return; }
+                $('#msg').css('color', '#f56c6c').text('读取优盾文件失败，请重新选择');
+            }
         });
 
         $('#btnExit').on('click', function () {

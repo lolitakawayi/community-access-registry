@@ -26,6 +26,9 @@
             color: #3d8b68;
         }
         .gate-box .hint { text-align: center; }
+        .gate-box .msg { min-height: 21px; }
+        .gate-box button:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+        .gate-box button:disabled { opacity: .65; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -33,12 +36,12 @@
     <h2>小区门禁</h2>
     <p class="hint" style="margin-bottom:16px;">独立门禁入口，不接入后台登录态，按 R5 规则登记进出</p>
 
-    <div class="tabs">
-        <button id="tabOwner" class="active" type="button">业主进入（姓名 + 密码）</button>
-        <button id="tabVisitor" type="button">访客进入（仅密码）</button>
+    <div class="tabs" role="tablist" aria-label="门禁身份">
+        <button id="tabOwner" class="active" type="button" role="tab" aria-selected="true" aria-controls="ownerPanel">业主进入（姓名 + 密码）</button>
+        <button id="tabVisitor" type="button" role="tab" aria-selected="false" aria-controls="visitorPanel">访客进入（仅密码）</button>
     </div>
 
-    <div id="ownerPanel">
+    <div id="ownerPanel" role="tabpanel" aria-labelledby="tabOwner">
         <div class="form-item">
             <label for="ownerName">业主姓名</label>
             <input type="text" id="ownerName" placeholder="请输入业主姓名">
@@ -49,19 +52,19 @@
         </div>
     </div>
 
-    <div id="visitorPanel" style="display:none;">
+    <div id="visitorPanel" style="display:none;" role="tabpanel" aria-labelledby="tabVisitor">
         <div class="form-item">
             <label for="visitorPwd">访客密码</label>
             <input type="password" id="visitorPwd" placeholder="请输入 8 位访客密码">
         </div>
     </div>
 
-    <div id="door" class="door"></div>
+    <div id="door" class="door" role="status" aria-live="polite"></div>
 
     <button id="btnEnter" type="button">进入登记</button>
     <button id="btnLeave" type="button" style="margin-top:10px;background:#67c23a;">离开登记</button>
     <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
-    <p id="msg" class="msg"></p>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
 </div>
 
 <script src="../js/lib/jquery.min.js"></script>
@@ -70,32 +73,50 @@
 <script>
     $(function () {
         var role = 'owner';
+        var pending = false;
+        var requestId = 0;
 
         function showMsg(text, color) {
             $('#msg').css('color', color).text(text);
         }
 
-        $('#tabOwner').on('click', function () {
-            role = 'owner';
-            $('#tabOwner').addClass('active');
-            $('#tabVisitor').removeClass('active');
-            $('#ownerPanel').show();
-            $('#visitorPanel').hide();
-            $('#door').hide();
-            showMsg('', '#e6a23c');
-        });
+        function setBusy(busy) {
+            pending = busy;
+            $('#tabOwner, #tabVisitor, #btnEnter, #btnLeave').prop('disabled', busy);
+            $('#btnEnter, #btnLeave').attr('aria-busy', busy ? 'true' : 'false');
+        }
 
-        $('#tabVisitor').on('click', function () {
-            role = 'visitor';
-            $('#tabVisitor').addClass('active');
-            $('#tabOwner').removeClass('active');
-            $('#visitorPanel').show();
-            $('#ownerPanel').hide();
-            $('#door').hide();
+        function selectRole(next, shouldFocus) {
+            if (pending) { return; }
+            requestId++;
+            role = next;
+            var isOwner = role === 'owner';
+            $('#tabOwner').toggleClass('active', isOwner).attr('aria-selected', isOwner ? 'true' : 'false');
+            $('#tabVisitor').toggleClass('active', !isOwner).attr('aria-selected', isOwner ? 'false' : 'true');
+            $('#ownerPanel').toggle(isOwner);
+            $('#visitorPanel').toggle(!isOwner);
+            $('#door').empty().hide();
             showMsg('', '#e6a23c');
+            if (shouldFocus) {
+                $(isOwner ? '#tabOwner' : '#tabVisitor').trigger('focus');
+            }
+        }
+
+        $('#tabOwner').on('click', function () { selectRole('owner', false); });
+        $('#tabVisitor').on('click', function () { selectRole('visitor', false); });
+        $('#tabOwner, #tabVisitor').on('keydown', function (e) {
+            if (pending) { return; }
+            if (e.key === 'ArrowLeft' || e.key === 'Home') {
+                e.preventDefault();
+                selectRole('owner', true);
+            } else if (e.key === 'ArrowRight' || e.key === 'End') {
+                e.preventDefault();
+                selectRole('visitor', true);
+            }
         });
 
         function submit(action) {
+            if (pending) { return; }
             var payload = { action: action, role: role };
             if (role === 'owner') {
                 payload.name = $('#ownerName').val().trim();
@@ -112,19 +133,27 @@
                 }
             }
 
-            $('#door').hide();
+            var currentId = ++requestId;
+            var $door = $('#door').empty().hide();
+            setBusy(true);
             showMsg('正在验证…', '#e6a23c');
             http.post('/gate/access', payload).then(function (res) {
+                if (currentId !== requestId) { return; }
+                setBusy(false);
                 var data = res.data || {};
                 var r = data.record || {};
                 var isOwner = (r.isOwner === true) || (Number(r.isOwner) === 1);
                 var when = action === 'enter' ? r.enterTime : (r.leaveTime || r.enterTime);
-                $('#door').html('🚪 门已经打开<small>' +
-                    (action === 'enter' ? '进入时间：' : '离开时间：') + (when || '') +
-                    '　|　' + (isOwner ? '业主' : '非业主') + '　|　' + (r.name || '') + '</small>').show();
+                var detail = (action === 'enter' ? '进入时间：' : '离开时间：') + (when || '') +
+                    '　|　' + (isOwner ? '业主' : '非业主') + '　|　' + (r.name || '');
+                $door.append(document.createTextNode('🚪 门已经打开'))
+                    .append($('<small></small>').text(detail))
+                    .show();
                 showMsg(res.message || '登记成功', '#67c23a');
             }).catch(function (err) {
-                $('#door').hide();
+                if (currentId !== requestId) { return; }
+                setBusy(false);
+                $('#door').empty().hide();
                 showMsg((err && err.message) || '登记失败，请重试', '#f56c6c');
             });
         }

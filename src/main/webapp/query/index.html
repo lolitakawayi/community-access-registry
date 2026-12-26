@@ -81,6 +81,11 @@
         .table-scroll {
             overflow-x: auto;
         }
+        .actions { flex-wrap: wrap; }
+        .actions button:focus-visible, .topbar a:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+        .actions button:disabled { opacity: .6; cursor: not-allowed; }
+        #tbody.pending { opacity: .65; }
+        #hint, #summary { overflow-wrap: anywhere; }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -183,6 +188,44 @@
 <script>
     $(function () {
         var lastParams = null;
+        var logoutPending = false;
+
+        function errText(err, fallback) {
+            try { return (err && err.message) || fallback; } catch (e) { return fallback; }
+        }
+        function setHint(color, text) {
+            try { $('#hint').css('color', color).text(text); } catch (e) { /* DOM unavailable */ }
+        }
+        function setSummary(text) {
+            try { $('#summary').text(text); } catch (e) { /* DOM unavailable */ }
+        }
+        function setBusy(attrs) {
+            try { $('#tbody').removeClass('pending').attr('aria-busy', attrs); } catch (e) { /* DOM unavailable */ }
+        }
+        // 任意 thenable 只通知一次；回调内或 DOM 的异常不转化为未处理拒绝。
+        function requestThen(start, onSuccess, onFail) {
+            var settled = false;
+            function succeed(value) {
+                if (settled) { return; }
+                settled = true;
+                try { onSuccess(value); } catch (e) { /* 回调内已恢复状态 */ }
+            }
+            function reject(err) {
+                if (settled) { return; }
+                settled = true;
+                try { onFail(err); } catch (e) { /* 回调内已恢复状态 */ }
+            }
+            try {
+                var req = start();
+                if (!req || typeof req.then !== 'function') {
+                    reject(new Error('请求未完成，请重试'));
+                    return;
+                }
+                req.then(succeed, reject);
+            } catch (err) {
+                reject(err);
+            }
+        }
 
         function esc(s) {
             return String(s === null || s === undefined ? '' : s)
@@ -200,12 +243,13 @@
 
         function render(records) {
             var $tbody = $('#tbody');
-            if (!records || records.length === 0) {
+            if (!Array.isArray(records) || records.length === 0) {
                 $tbody.html('<tr><td colspan="7" class="empty">没有符合条件的进出记录</td></tr>');
                 return;
             }
             var html = '';
-            records.forEach(function (r, i) {
+            records.forEach(function (row, i) {
+                var r = (row && typeof row === 'object') ? row : {};
                 var owner = r.isOwner === true || Number(r.isOwner) === 1;
                 html += '<tr>' +
                     '<td>' + (i + 1) + '</td>' +
@@ -220,80 +264,218 @@
             $tbody.html(html);
         }
 
+        var searchId = 0;
+        var exportId = 0;
+        var searchPending = false;
+        var exportPending = false;
+
+        var DEFAULT_HINT = '支持三种查询方式：按进入时间范围、按姓名模糊、姓名 + 时间范围组合；查询后可将结果导出为 Excel。';
+
+        // 每个按钮独立收敛，前一个 DOM 写入失败不阻断其余按钮或业务状态。
+        function syncButtons() {
+            try {
+                $('#searchBtn').prop('disabled', searchPending || exportPending)
+                    .attr('aria-busy', searchPending ? 'true' : 'false');
+            } catch (e) { /* DOM unavailable */ }
+            try {
+                $('#exportBtn').prop('disabled', !lastParams || searchPending || exportPending)
+                    .attr('aria-busy', exportPending ? 'true' : 'false');
+            } catch (e) { /* DOM unavailable */ }
+            try { $('#resetBtn').prop('disabled', false); } catch (e) { /* DOM unavailable */ }
+        }
+
+        function clearResult(message) {
+            try {
+                $('#tbody').html('<tr><td colspan="7" class="empty">' + esc(message) + '</td></tr>')
+                    .removeClass('pending').attr('aria-busy', 'false');
+            } catch (e) { /* DOM unavailable */ }
+        }
+
         function search() {
-            var params = getParams();
-            if (params.start && params.end && params.start > params.end) {
-                $('#hint').css('color', '#f56c6c').text('开始时间不能晚于结束时间');
+            if (searchPending || exportPending) { return; }
+            var params;
+            try {
+                params = getParams();
+            } catch (readErr) {
+                setHint('#f56c6c', '查询条件读取失败，请重试');
                 return;
             }
-            $('#hint').css('color', '#99a5b5').text('正在查询…');
-            http.get('/query/list', params).then(function (res) {
-                var records = (res.data && res.data.records) || [];
-                lastParams = params;
-                render(records);
-                $('#summary').text('共 ' + records.length + ' 条记录');
-                $('#hint').css('color', '#67c23a').text('查询完成');
-            }).catch(function (err) {
+            if (params.start && params.end && params.start > params.end) {
+                setHint('#f56c6c', '开始时间不能晚于结束时间');
+                return;
+            }
+            var currentId = ++searchId;
+            exportId++;
+            exportPending = false;
+            searchPending = true;
+            lastParams = null;
+            clearResult('正在查询…');
+            setBusy('true');
+            setSummary('查询中…');
+            syncButtons();
+            setHint('#99a5b5', '正在查询…');
+            function isCurrent() { return currentId === searchId && searchPending; }
+            function searchFail(err) {
+                if (!isCurrent()) { return; }
+                searchPending = false;
                 lastParams = null;
-                $('#hint').css('color', '#f56c6c').text((err && err.message) || '查询失败，请重试');
-            });
+                clearResult('查询失败，请重新查询');
+                setSummary('查询未完成');
+                setHint('#f56c6c', errText(err, '查询失败，请重试'));
+                syncButtons();
+            }
+            function searchDone(res) {
+                if (!isCurrent()) { return; }
+                var records;
+                try {
+                    records = (res && res.data && Array.isArray(res.data.records)) ? res.data.records : [];
+                    render(records);
+                } catch (renderErr) {
+                    if (!isCurrent()) { return; }
+                    searchPending = false;
+                    lastParams = null;
+                    setBusy('false');
+                    setSummary('查询未完成');
+                    setHint('#f56c6c', '查询结果显示失败，请重试');
+                    syncButtons();
+                    return;
+                }
+                if (!isCurrent()) { return; }
+                searchPending = false;
+                lastParams = params;
+                try {
+                    setBusy('false');
+                    setSummary('共 ' + records.length + ' 条记录');
+                    setHint('#67c23a', '查询完成');
+                } finally {
+                    syncButtons();
+                }
+            }
+            try {
+                requestThen(function () { return http.get('/query/list', params); }, searchDone, searchFail);
+            } catch (err) {
+                searchFail(err);
+            }
         }
 
         function exportExcel() {
+            if (exportPending || searchPending) { return; }
             if (!lastParams) {
-                $('#hint').css('color', '#e6a23c').text('请先点击「查询」，再导出查询结果');
+                setHint('#e6a23c', '请先点击「查询」，再导出查询结果');
                 return;
             }
-            $('#hint').css('color', '#99a5b5').text('正在生成 Excel…');
-            http.download('/query/export', lastParams).then(function (resp) {
-                var blob = new Blob([resp.data], {
-                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                });
-                var url = URL.createObjectURL(blob);
-                var now = new Date();
-                function pad(n) { return n < 10 ? '0' + n : '' + n; }
-                var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
-                    '_' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = '进出记录_' + stamp + '.xlsx';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-                $('#hint').css('color', '#67c23a').text('Excel 已导出');
-            }).catch(function (err) {
-                $('#hint').css('color', '#f56c6c').text((err && err.message) || '导出失败，请重试');
-            });
+            var currentId = ++exportId;
+            var params = lastParams;
+            exportPending = true;
+            syncButtons();
+            setHint('#99a5b5', '正在生成 Excel…');
+            function isCurrent() { return currentId === exportId && exportPending; }
+            function exportFail(err) {
+                if (!isCurrent()) { return; }
+                exportPending = false;
+                setHint('#f56c6c', errText(err, '导出失败，请重试'));
+                syncButtons();
+            }
+            function exportDone(resp) {
+                if (!isCurrent()) { return; }
+                var url = null;
+                try {
+                    if (!resp || resp.data == null) { throw new Error('导出内容为空，请重试'); }
+                    var blob = new Blob([resp.data], {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+                    url = URL.createObjectURL(blob);
+                    var now = new Date();
+                    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+                    var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
+                        '_' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = '进出记录_' + stamp + '.xlsx';
+                    document.body.appendChild(a);
+                    try {
+                        a.click();
+                    } finally {
+                        if (a.parentNode) { a.parentNode.removeChild(a); }
+                    }
+                } catch (err) {
+                    if (url) {
+                        try { URL.revokeObjectURL(url); } catch (revokeErr) { /* already revoked */ }
+                    }
+                    exportFail({ message: errText(err, '导出失败，请重试') === '导出内容为空，请重试' ? '导出内容为空，请重试' : '导出失败，请重试' });
+                    return;
+                }
+                if (!isCurrent()) {
+                    try { URL.revokeObjectURL(url); } catch (revokeErr) { /* already revoked */ }
+                    return;
+                }
+                exportPending = false;
+                setHint('#67c23a', 'Excel 已导出');
+                syncButtons();
+                // 每个导出只撤销自己的 URL；定时器创建失败时立即释放，避免遗留对象 URL。
+                try {
+                    setTimeout(function () {
+                        try { URL.revokeObjectURL(url); } catch (revokeErr) { /* already revoked */ }
+                    }, 2000);
+                } catch (timerErr) {
+                    try { URL.revokeObjectURL(url); } catch (revokeErr) { /* already revoked */ }
+                }
+            }
+            try {
+                requestThen(function () { return http.download('/query/export', params); }, exportDone, exportFail);
+            } catch (err) {
+                exportFail(err);
+            }
         }
 
         $('#searchBtn').on('click', search);
         $('#exportBtn').on('click', exportExcel);
         $('#resetBtn').on('click', function () {
-            $('#name').val('');
-            $('#start').val('');
-            $('#end').val('');
+            searchId++;
+            exportId++;
+            searchPending = false;
+            exportPending = false;
             lastParams = null;
-            $('#tbody').html('<tr><td colspan="7" class="empty">输入查询条件后点击「查询」</td></tr>');
-            $('#summary').text('尚未查询');
-            $('#hint').css('color', '#99a5b5').text('支持三种查询方式：按进入时间范围、按姓名模糊、姓名 + 时间范围组合；查询后可将结果导出为 Excel。');
+            try { $('#name').val(''); } catch (e) { /* DOM unavailable */ }
+            try { $('#start').val(''); } catch (e) { /* DOM unavailable */ }
+            try { $('#end').val(''); } catch (e) { /* DOM unavailable */ }
+            clearResult('输入查询条件后点击「查询」');
+            setSummary('尚未查询');
+            setHint('#99a5b5', DEFAULT_HINT);
+            syncButtons();
         });
+        syncButtons();
 
         $('#name').on('keydown', function (e) {
-            if (e.key === 'Enter') { search(); }
+            if (e.key !== 'Enter' || e.isComposing || (e.originalEvent && e.originalEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) { return; }
+            if (searchPending || exportPending) { return; }
+            e.preventDefault();
+            search();
         });
 
-        http.get('/auth/me').then(function (res) {
-            $('#who').text('当前管理员：' + res.data.username);
-        }).catch(function () { $('#who').text(''); });
+        function clearWho() {
+            try { $('#who').text(''); } catch (e) { /* DOM unavailable */ }
+        }
+        try {
+            requestThen(function () { return http.get('/auth/me'); }, function (res) {
+                try { $('#who').text('当前管理员：' + (res && res.data && res.data.username != null ? res.data.username : '')); } catch (e) { /* DOM unavailable */ }
+            }, clearWho);
+        } catch (e) { clearWho(); }
 
+        function goLogin() {
+            if (!logoutPending) { return; }
+            try { window.location.href = '../auth/login.html'; } catch (e) {
+                logoutPending = false;
+                try { $('#logout').attr('aria-busy', 'false'); } catch (domErr) { /* DOM unavailable */ }
+                setHint('#f56c6c', '退出登录跳转失败，请重试');
+            }
+        }
         $('#logout').on('click', function (e) {
             e.preventDefault();
-            http.post('/auth/logout').then(function () {
-                window.location.href = '../auth/login.html';
-            }).catch(function () {
-                window.location.href = '../auth/login.html';
-            });
+            if (logoutPending) { return; }
+            logoutPending = true;
+            try { $('#logout').attr('aria-busy', 'true'); } catch (domErr) { /* DOM unavailable */ }
+            requestThen(function () { return http.post('/auth/logout'); }, goLogin, goLogin);
         });
     });
 </script>

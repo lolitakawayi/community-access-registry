@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>业主注册确认与修改</title>
     <link rel="stylesheet" href="../css/common.css">
+    <style>
+        .gate-box button:focus-visible, .gate-box input:focus-visible, .gate-box select:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+        .gate-box button:disabled { opacity: .65; cursor: not-allowed; }
+        .gate-box .msg { min-height: 21px; }
+    </style>
 </head>
 <body>
 <div class="gate-box" style="max-width:520px;">
@@ -15,15 +20,15 @@
     <div id="verifyPanel">
         <div class="form-item">
             <label for="verifyName">姓名</label>
-            <input type="text" id="verifyName" placeholder="请输入业主姓名">
+            <input type="text" id="verifyName" placeholder="请输入业主姓名" autocomplete="off">
         </div>
         <div class="form-item">
             <label for="verifyIdCard">身份证号</label>
-            <input type="text" id="verifyIdCard" placeholder="请输入身份证号">
+            <input type="text" id="verifyIdCard" placeholder="请输入身份证号" autocomplete="off">
         </div>
         <div class="form-item">
             <label for="verifyBuilding">居住楼栋</label>
-            <select id="verifyBuilding">
+            <select id="verifyBuilding" aria-busy="true">
                 <option value="">请选择楼栋</option>
             </select>
         </div>
@@ -33,16 +38,16 @@
     <!-- 第二步：确认与修改（R2-2，仅手机号/门牌号/密码可改） -->
     <div id="confirmPanel" style="display:none;">
         <div class="form-item">
-            <label>姓名</label>
-            <input type="text" id="confirmName" disabled>
+            <label for="confirmName">姓名</label>
+            <input type="text" id="confirmName" disabled autocomplete="off">
         </div>
         <div class="form-item">
-            <label>身份证号</label>
-            <input type="text" id="confirmIdCard" disabled>
+            <label for="confirmIdCard">身份证号</label>
+            <input type="text" id="confirmIdCard" disabled autocomplete="off">
         </div>
         <div class="form-item">
-            <label>居住楼栋</label>
-            <input type="text" id="confirmBuilding" disabled>
+            <label for="confirmBuilding">居住楼栋</label>
+            <input type="text" id="confirmBuilding" disabled autocomplete="off">
         </div>
         <div class="form-item">
             <label for="confirmPhone">手机号</label>
@@ -64,7 +69,7 @@
         <button id="btnBack" type="button" style="margin-top:10px;background:#909399;">返回重新验证</button>
     </div>
 
-    <p id="msg" class="msg"></p>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
     <button id="btnExit" type="button" style="margin-top:10px;background:#909399;">返回首页</button>
 </div>
 
@@ -75,6 +80,12 @@
     var buildingId = '';
     var verifyName = '';
     var verifyIdCard = '';
+    var verifyId = 0;
+    var confirmId = 0;
+    var verifyPending = false;
+    var confirmPending = false;
+    var redirecting = false;
+    var loadId = 0;
 
     function formParams(obj) {
         var p = new URLSearchParams();
@@ -82,90 +93,242 @@
         return p;
     }
 
+    function errText(err, fallback) {
+        try { return (err && err.message) || fallback; } catch (e) { return fallback; }
+    }
+    function setMsg(color, text) {
+        try { $('#msg').css('color', color).text(text); } catch (e) { /* DOM unavailable */ }
+    }
+    // 任意 thenable 只完成一次；同步抛错、异常形状和迟到通知都不能留下忙态。
+    function requestThen(start, onSuccess, onFail) {
+        var settled = false;
+        function succeed(value) {
+            if (settled) { return; }
+            settled = true;
+            try { onSuccess(value); } catch (e) { /* 回调内已恢复状态 */ }
+        }
+        function reject(err) {
+            if (settled) { return; }
+            settled = true;
+            try { onFail(err); } catch (e) { /* 回调内已恢复状态 */ }
+        }
+        try {
+            var req = start();
+            if (!req || typeof req.then !== 'function') {
+                reject(new Error('请求未完成，请重试'));
+                return;
+            }
+            req.then(succeed, reject);
+        } catch (err) {
+            reject(err);
+        }
+    }
+
+    function clearConfirm() {
+        try {
+            $('#confirmName, #confirmIdCard, #confirmBuilding, #confirmPhone, #confirmRoomNo, #confirmPassword, #rePassword').val('');
+        } catch (e) { /* DOM unavailable */ }
+        verifyName = '';
+        verifyIdCard = '';
+        buildingId = '';
+    }
+
     // 加载楼栋下拉数据（GET /owner/api/buildings）
     function loadBuildings() {
-        http.get('/owner/api/buildings').then(function (res) {
-            var data = res.data || [];
-            $('#verifyBuilding').empty().append('<option value="">请选择楼栋</option>');
-            data.forEach(function (b) {
-                $('#verifyBuilding').append(
-                    '<option value="' + b.id + '">' + b.buildingName + '（' + b.buildingCode + '）</option>'
-                );
-            });
-        }).catch(function (err) {
-            $('#msg').text(err.message || '楼栋数据加载失败');
+        var currentLoad = ++loadId;
+        var $select = $('#verifyBuilding');
+        var $btn = $('#btnVerify');
+        try {
+            $select.prop('disabled', true).attr('aria-busy', 'true');
+            $btn.prop('disabled', true).attr('aria-busy', 'true');
+        } catch (e) { /* DOM unavailable */ }
+        function finish() {
+            if (currentLoad !== loadId) { return; }
+            try { $select.prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+            try { $btn.prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+        }
+        function fail(err) {
+            if (currentLoad !== loadId) { return; }
+            setMsg('#f56c6c', errText(err, '楼栋数据加载失败'));
+        }
+        requestThen(function () {
+            return http.get('/owner/api/buildings');
+        }, function (res) {
+            if (currentLoad !== loadId) { return; }
+            try {
+                var data = res && Array.isArray(res.data) ? res.data : [];
+                var options = [];
+                options.push($('<option value=""></option>').text('请选择楼栋'));
+                data.forEach(function (b) {
+                    if (!b || b.id == null) { return; }
+                    options.push($('<option></option>').val(String(b.id)).text(
+                        (b.buildingName == null ? '' : b.buildingName) + '（' + (b.buildingCode == null ? '' : b.buildingCode) + '）'
+                    ));
+                });
+                var $options = $();
+                options.forEach(function ($o) { $options = $options.add($o); });
+                $select.empty().append($options);
+            } catch (renderErr) {
+                fail({ message: '楼栋列表显示失败，请重试' });
+            } finally {
+                finish();
+            }
+        }, function (err) {
+            if (currentLoad !== loadId) { return; }
+            fail(err);
+            finish();
         });
     }
 
     // 身份验证（POST /owner/verify）
     $('#btnVerify').on('click', function () {
-        verifyName = $('#verifyName').val().trim();
-        verifyIdCard = $('#verifyIdCard').val().trim();
-        buildingId = $('#verifyBuilding').val();
-        if (!verifyName || !verifyIdCard || !buildingId) {
-            $('#msg').text('请完整填写姓名、身份证号和居住楼栋');
+        if (verifyPending || confirmPending || redirecting) { return; }
+        var name = $('#verifyName').val().trim();
+        var idCard = $('#verifyIdCard').val().trim();
+        var selectedBuilding = $('#verifyBuilding').val() || '';
+        if (!name || !idCard || !selectedBuilding) {
+            $('#msg').css('color', '#f56c6c').text('请完整填写姓名、身份证号和居住楼栋');
             return;
         }
-        http.post('/owner/api/verify', formParams({
-            name: verifyName,
-            idCard: verifyIdCard,
-            buildingId: buildingId
-        })).then(function (res) {
-            var o = res.data;
-            $('#confirmName').val(o.name);
-            $('#confirmIdCard').val(o.idCard);
-            $('#confirmBuilding').val(o.buildingName || '');
-            $('#confirmPhone').val(o.phone || '');
-            $('#confirmRoomNo').val(o.roomNo || '');
-            $('#confirmPassword').val('');
-            $('#rePassword').val('');
-            $('#verifyPanel').hide();
-            $('#confirmPanel').show();
-            $('#msg').text('身份验证通过，请修改手机号、门牌号和进入密码');
-        }).catch(function (err) {
-            $('#msg').text(err.message || '验证失败');
-        });
+        var currentId = ++verifyId;
+        confirmId++;
+        confirmPending = false;
+        clearConfirm();
+        verifyPending = true;
+        function verifyFail(err) {
+            if (currentId !== verifyId || !verifyPending) { return; }
+            verifyPending = false;
+            try { $('#btnVerify').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+            setMsg('#f56c6c', errText(err, '验证失败'));
+        }
+        try {
+            $('#confirmPanel').hide();
+            $('#btnVerify').prop('disabled', true).attr('aria-busy', 'true');
+            setMsg('#e6a23c', '正在验证身份…');
+            requestThen(function () {
+                return http.post('/owner/api/verify', formParams({
+                    name: name,
+                    idCard: idCard,
+                    buildingId: selectedBuilding
+                }));
+            }, function (res) {
+                if (currentId !== verifyId || !verifyPending) { return; }
+                verifyPending = false;
+                try { $('#btnVerify').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+                try {
+                    var o = res && res.data;
+                    if (!o || typeof o !== 'object') {
+                        setMsg('#f56c6c', '验证结果异常，请重新验证');
+                        return;
+                    }
+                    var shownName = o.name == null ? '' : String(o.name);
+                    var shownIdCard = o.idCard == null ? '' : String(o.idCard);
+                    var shownBuilding = o.buildingName == null ? '' : String(o.buildingName);
+                    var shownPhone = o.phone == null ? '' : String(o.phone);
+                    var shownRoom = o.roomNo == null ? '' : String(o.roomNo);
+                    $('#confirmName').val(shownName);
+                    $('#confirmIdCard').val(shownIdCard);
+                    $('#confirmBuilding').val(shownBuilding);
+                    $('#confirmPhone').val(shownPhone);
+                    $('#confirmRoomNo').val(shownRoom);
+                    $('#confirmPassword, #rePassword').val('');
+                    $('#verifyPanel').hide();
+                    $('#confirmPanel').show();
+                    verifyName = name;
+                    verifyIdCard = idCard;
+                    buildingId = selectedBuilding;
+                    setMsg('#67c23a', '身份验证通过，请修改手机号、门牌号和进入密码');
+                } catch (renderErr) {
+                    try { $('#confirmName, #confirmIdCard, #confirmBuilding, #confirmPhone, #confirmRoomNo, #confirmPassword, #rePassword').val(''); } catch (e) { /* DOM unavailable */ }
+                    verifyName = '';
+                    verifyIdCard = '';
+                    buildingId = '';
+                    try { $('#confirmPanel').hide(); $('#verifyPanel').show(); } catch (e) { /* DOM unavailable */ }
+                    setMsg('#f56c6c', '验证结果无法显示，请重试');
+                }
+            }, verifyFail);
+        } catch (err) {
+            verifyFail(err);
+        }
     });
 
     // 确认修改（POST /owner/confirm）
     $('#btnConfirm').on('click', function () {
+        if (confirmPending || verifyPending || redirecting) { return; }
         var phone = $('#confirmPhone').val().trim();
         var roomNo = $('#confirmRoomNo').val().trim();
         var password = $('#confirmPassword').val();
         var rePassword = $('#rePassword').val();
         if (!phone || !roomNo || !password || !rePassword) {
-            $('#msg').text('请完整填写手机号、门牌号和进入密码');
+            $('#msg').css('color', '#f56c6c').text('请完整填写手机号、门牌号和进入密码');
             return;
         }
         if (password !== rePassword) {
-            $('#msg').text('两次输入的密码不一致，请重新确认');
+            $('#msg').css('color', '#f56c6c').text('两次输入的密码不一致，请重新确认');
             return;
         }
-        http.post('/owner/api/confirm', formParams({
-            name: verifyName,
-            idCard: verifyIdCard,
-            buildingId: buildingId,
-            phone: phone,
-            roomNo: roomNo,
-            password: password,
-            confirmPassword: rePassword
-        })).then(function (res) {
-            window.location.href = 'success.html';
-        }).catch(function (err) {
-            $('#msg').text(err.message || '信息确认失败');
-        });
+        if (!verifyName || !verifyIdCard || !buildingId) {
+            $('#msg').css('color', '#f56c6c').text('请先完成身份验证');
+            return;
+        }
+        var currentId = ++confirmId;
+        confirmPending = true;
+        function confirmFail(err) {
+            if (currentId !== confirmId || !confirmPending) { return; }
+            confirmPending = false;
+            try { $('#btnConfirm, #btnBack').prop('disabled', false); } catch (e) { /* DOM unavailable */ }
+            try { $('#btnConfirm').attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+            setMsg('#f56c6c', errText(err, '信息确认失败'));
+        }
+        try {
+            $('#btnConfirm').prop('disabled', true).attr('aria-busy', 'true');
+            setMsg('#e6a23c', '正在提交修改…');
+            var payload = formParams({
+                name: verifyName,
+                idCard: verifyIdCard,
+                buildingId: buildingId,
+                phone: phone,
+                roomNo: roomNo,
+                password: password,
+                confirmPassword: rePassword
+            });
+            requestThen(function () {
+                return http.post('/owner/api/confirm', payload);
+            }, function () {
+                if (currentId !== confirmId || !confirmPending) { return; }
+                try {
+                    redirecting = true;
+                    $('#btnConfirm, #btnBack').prop('disabled', true);
+                    $('#btnConfirm').attr('aria-busy', 'false');
+                    $('#confirmPassword, #rePassword').val('');
+                    setMsg('#67c23a', '修改成功，正在跳转…');
+                    window.location.href = 'success.html';
+                } catch (navErr) {
+                    redirecting = false;
+                    confirmFail({ message: '修改已提交，但页面跳转未完成，请重试' });
+                }
+            }, confirmFail);
+        } catch (err) {
+            confirmFail(err);
+        }
     });
 
-    // 返回重新验证
+    // 返回重新验证：取消尚未完成的确认请求及其敏感回显
     $('#btnBack').on('click', function () {
-        $('#confirmPanel').hide();
-        $('#verifyPanel').show();
-        $('#msg').text('');
-        $('#btnConfirm').prop('disabled', false);
+        verifyId++;
+        verifyPending = false;
+        confirmId++;
+        confirmPending = false;
+        redirecting = false;
+        clearConfirm();
+        try { $('#btnVerify').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+        try { $('#confirmPanel').hide(); $('#verifyPanel').show(); } catch (e) { /* DOM unavailable */ }
+        try { $('#btnConfirm, #btnBack').prop('disabled', false); $('#btnConfirm').attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
+        setMsg('#5e6d82', '');
     });
 
     $('#btnExit').on('click', function () {
-        window.location.href = '../index.html';
+        try { window.location.href = '../index.html'; } catch (e) { setMsg('#f56c6c', '页面跳转失败，请重试'); }
     });
 
     loadBuildings();

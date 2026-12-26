@@ -18,9 +18,20 @@
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
         th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eef0f3; }
         th { color: #5e6d82; font-weight: 600; }
-        .link { color: #409eff; cursor: pointer; margin-right: 10px; text-decoration: none; }
-        .link.danger { color: #f56c6c; }
+        .link { width: auto; padding: 4px 2px; margin-right: 10px; border: 0; border-radius: 3px; background: none; color: #409eff; font: inherit; cursor: pointer; }
+        .link:hover { color: #337ecc; background: #eef5ff; }
+        .link.danger { color: #f56c6c; background: none; }
+        .link.danger:hover { color: #c45656; background: #fef0f0; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         .empty { color: #99a5b5; text-align: center; padding: 24px 0; }
+        #tbody { transition: opacity .15s; }
+        #tbody.pending { opacity: .6; }
+        .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-scroll table { min-width: 660px; }
+        .table-scroll:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+        button:focus-visible, .link:focus-visible, .topbar a:focus-visible { outline: 3px solid #9ecbff; outline-offset: 2px; }
+        button:disabled { opacity: .65; cursor: not-allowed; }
+        @media (max-width: 600px) { .page { padding: 0 12px; } .panel { padding: 16px; } .row .form-item { flex-basis: 100%; min-width: 0; } }
     </style>
 </head>
 <body>
@@ -51,24 +62,27 @@
         <h2>楼栋列表</h2>
         <div class="row" style="margin-bottom:14px;">
             <div class="form-item">
+                <label for="keyword" class="sr-only">查询楼栋</label>
                 <input type="text" id="keyword" placeholder="按名称 / 编号模糊查询">
             </div>
             <button id="btnSearch" type="button">查询</button>
         </div>
-        <table>
-            <thead>
-            <tr><th>ID</th><th>楼栋名称</th><th>楼栋编号</th><th>创建时间</th><th>操作</th></tr>
-            </thead>
-            <tbody id="tbody"></tbody>
-        </table>
+        <div class="table-scroll" style="margin-top:14px;" role="region" aria-label="楼栋列表" tabindex="0">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>楼栋名称</th><th>楼栋编号</th><th>创建时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="tbody" aria-live="polite" aria-busy="false"></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <!-- 编辑楼栋弹窗（独立于新增表单） -->
 <div class="form-modal-mask" id="editMask">
-    <div class="form-modal">
+    <div class="form-modal" role="dialog" aria-modal="true" aria-labelledby="editBuildingTitle">
         <div class="form-modal-header">
-            <span class="form-modal-title">编辑楼栋</span>
+            <span class="form-modal-title" id="editBuildingTitle">编辑楼栋</span>
             <button type="button" class="form-modal-close" id="editClose" aria-label="关闭">&times;</button>
         </div>
         <div class="form-modal-body">
@@ -93,27 +107,56 @@
 <script src="../js/lib/axios.min.js"></script>
 <script src="../js/common.js"></script>
 <script>
-    function loadList(keyword) {
+    var listId = 0;
+    var addPending = false;
+    var editPending = false;
+    var deletePending = false;
+    var editReturnFocus = null;
+
+    function setListPending(busy) {
+        $('#tbody').toggleClass('pending', busy).attr('aria-busy', busy ? 'true' : 'false');
+        $('#btnSearch').prop('disabled', busy).attr('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function loadList(keyword, focusId) {
+        var currentId = ++listId;
+        setListPending(true);
         http.get('/admin/building', { action: 'list', keyword: keyword || '' }).then(function (res) {
-            var rows = res.data || [];
-            var html = '';
-            if (rows.length === 0) {
-                html = '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+            if (currentId !== listId) { return; }
+            try {
+                var rows = res && Array.isArray(res.data) ? res.data : [];
+                var html = '';
+                if (rows.length === 0) {
+                    html = '<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+                }
+                rows.forEach(function (b) {
+                    if (!b) { return; }
+                    html += '<tr data-id="' + attr(b.id) + '"'
+                        + ' data-name="' + attr(b.building_name) + '"'
+                        + ' data-code="' + attr(b.building_code) + '">'
+                        + '<td>' + escapeHtml(b.id) + '</td>'
+                        + '<td>' + escapeHtml(b.building_name) + '</td>'
+                        + '<td>' + escapeHtml(b.building_code) + '</td>'
+                        + '<td>' + escapeHtml(b.created_at) + '</td>'
+                        + '<td><button type="button" class="link" data-edit>编辑</button>'
+                        + '<button type="button" class="link danger" data-del>删除</button></td>'
+                        + '</tr>';
+                });
+                $('#tbody').html(html);
+                if (focusId != null) {
+                    var $target = $('#tbody tr[data-id]').filter(function () {
+                        return $(this).attr('data-id') === String(focusId);
+                    }).find('[data-edit]').first();
+                    if ($target.length) { $target.trigger('focus'); }
+                    else { $('#btnSearch').trigger('focus'); }
+                }
+            } catch (renderErr) {
+                appAlert('楼栋列表显示失败，请重试', 'error');
             }
-            rows.forEach(function (b) {
-                html += '<tr data-id="' + b.id + '"'
-                    + ' data-name="' + attr(b.building_name) + '"'
-                    + ' data-code="' + attr(b.building_code) + '">'
-                    + '<td>' + b.id + '</td>'
-                    + '<td>' + escapeHtml(b.building_name) + '</td>'
-                    + '<td>' + escapeHtml(b.building_code) + '</td>'
-                    + '<td>' + escapeHtml(b.created_at) + '</td>'
-                    + '<td><a class="link" data-edit>编辑</a>'
-                    + '<a class="link danger" data-del>删除</a></td>'
-                    + '</tr>';
-            });
-            $('#tbody').html(html);
-        }).catch(function (err) {
+            if (currentId === listId) { setListPending(false); }
+        }, function (err) {
+            if (currentId !== listId) { return; }
+            setListPending(false);
             appAlert((err && err.message) || '加载失败', 'error');
         });
     }
@@ -123,54 +166,125 @@
         $('#code').val('');
     }
 
+    function setAddPending(busy) {
+        addPending = busy;
+        $('#btnSave, #btnReset').prop('disabled', busy);
+        $('#btnSave').attr('aria-busy', busy ? 'true' : 'false');
+    }
+
     $('#btnSave').on('click', function () {
+        if (addPending) { return; }
         var name = $('#name').val().trim();
         var code = $('#code').val().trim();
         if (!name || !code) { appAlert('请填写楼栋名称与编号', 'warning'); return; }
+        setAddPending(true);
         http.post('/admin/building', { action: 'add', name: name, code: code }).then(function (res) {
+            if (!addPending) { return; }
+            setAddPending(false);
             appAlert(res.message, 'success'); resetForm(); loadList($('#keyword').val());
-        }).catch(function (err) { appAlert((err && err.message) || '新增失败', 'error'); });
+        }, function (err) {
+            if (!addPending) { return; }
+            setAddPending(false);
+            appAlert((err && err.message) || '新增失败', 'error');
+        });
     });
 
-    $('#btnReset').on('click', resetForm);
+    $('#btnReset').on('click', function () {
+        if (addPending) { return; }
+        resetForm();
+    });
     $('#btnSearch').on('click', function () { loadList($('#keyword').val()); });
 
     function openEdit($tr) {
-        $('#editId').val($tr.data('id'));
-        $('#editName').val($tr.data('name'));
-        $('#editCode').val($tr.data('code'));
+        if (editPending || deletePending) { return; }
+        editReturnFocus = $tr.find('[data-edit]');
+        $('#editId').val($tr.attr('data-id'));
+        $('#editName').val($tr.attr('data-name'));
+        $('#editCode').val($tr.attr('data-code'));
         $('#editMask').addClass('show');
+        $('#editName').trigger('focus');
     }
 
-    function closeEdit() {
+    function setEditPending(busy) {
+        editPending = busy;
+        $('#editSave, #editClose, #editCancel').prop('disabled', busy);
+        $('#editSave').attr('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function closeEdit(restoreFocus) {
+        if (editPending) { return; }
+        if (!$('#editMask').hasClass('show')) { return; }
         $('#editMask').removeClass('show');
+        var target = editReturnFocus;
+        editReturnFocus = null;
+        if (restoreFocus !== false && target && document.body.contains(target[0])) { target.trigger('focus'); }
     }
 
     $('#tbody').on('click', '[data-edit]', function () {
         openEdit($(this).closest('tr'));
     });
 
+    $('#editMask').on('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); closeEdit(); return; }
+        if (e.key !== 'Tab') { return; }
+        var focusable = $(this).find('input:not([type="hidden"]):enabled, select:enabled, textarea:enabled, button:enabled').filter(':visible');
+        if (focusable.length === 0) { return; }
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
     $('#editSave').on('click', function () {
+        if (editPending) { return; }
         var name = $('#editName').val().trim();
         var code = $('#editCode').val().trim();
         if (!name || !code) { appAlert('请填写楼栋名称与编号', 'warning'); return; }
-        http.post('/admin/building', { action: 'update', id: $('#editId').val(), name: name, code: code }).then(function (res) {
-            appAlert(res.message, 'success'); closeEdit(); loadList($('#keyword').val());
-        }).catch(function (err) { appAlert((err && err.message) || '修改失败', 'error'); });
+        var updatedId = $('#editId').val();
+        setEditPending(true);
+        http.post('/admin/building', { action: 'update', id: updatedId, name: name, code: code }).then(function (res) {
+            if (!editPending) { return; }
+            setEditPending(false);
+            var keyword = $('#keyword').val();
+            appAlert(res.message, 'success');
+            closeEdit(false);
+            loadList(keyword, updatedId);
+        }, function (err) {
+            if (!editPending) { return; }
+            setEditPending(false);
+            appAlert((err && err.message) || '修改失败', 'error');
+        });
     });
 
-    $('#editClose, #editCancel').on('click', closeEdit);
+    $('#editClose, #editCancel').on('click', function () { closeEdit(); });
     $('#editMask').on('click', function (e) {
         if (e.target === this) { closeEdit(); }
     });
 
+    function setDeletePending(busy) {
+        deletePending = busy;
+        $('#tbody').attr('aria-busy', busy ? 'true' : 'false');
+    }
+
     $('#tbody').on('click', '[data-del]', function () {
-        var id = $(this).closest('tr').data('id');
+        if (deletePending || editPending) { return; }
+        var id = $(this).closest('tr').attr('data-id');
+        setDeletePending(true);
         appConfirm('确定删除该楼栋吗？删除后将无法恢复。').then(function (ok) {
-            if (!ok) return;
+            if (!ok) { setDeletePending(false); return; }
             http.post('/admin/building', { action: 'delete', id: id }).then(function (res) {
+                if (!deletePending) { return; }
+                setDeletePending(false);
                 appAlert(res.message, 'success'); loadList($('#keyword').val());
-            }).catch(function (err) { appAlert((err && err.message) || '删除失败', 'error'); });
+            }, function (err) {
+                if (!deletePending) { return; }
+                setDeletePending(false);
+                appAlert((err && err.message) || '删除失败', 'error');
+            });
+        }, function () {
+            if (!deletePending) { return; }
+            setDeletePending(false);
+            appAlert('删除确认未完成，请重试', 'error');
         });
     });
 
