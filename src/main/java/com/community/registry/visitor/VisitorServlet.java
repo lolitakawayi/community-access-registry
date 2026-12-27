@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 访客来访登记（R3-1）。
@@ -41,18 +43,25 @@ public class VisitorServlet extends BaseServlet {
         String phone = req.getParameter("phone");
         String reason = req.getParameter("reason");
 
-        if (isEmpty(name) || isEmpty(idCard) || isEmpty(phone) || isEmpty(reason)) {
-            writeJson(resp, JsonResult.fail("请完整填写姓名、身份证号、手机号、来访事由"));
-            return;
+        List<String> errors = new ArrayList<>();
+        if (isEmpty(name)) {
+            errors.add("请填写姓名");
         }
-
-        if (!isIdCard(idCard.trim())) {
-            writeJson(resp, JsonResult.fail("身份证号格式不正确，请输入18位身份证号"));
-            return;
+        if (isEmpty(idCard)) {
+            errors.add("请填写身份证号");
+        } else if (!isIdCard(idCard.trim())) {
+            errors.add("身份证号格式不正确，请输入18位身份证号");
         }
-
-        if (!isMobile(phone.trim())) {
-            writeJson(resp, JsonResult.fail("手机号格式不正确，请输入11位手机号"));
+        if (isEmpty(phone)) {
+            errors.add("请填写手机号");
+        } else if (!isMobile(phone.trim())) {
+            errors.add("手机号格式不正确，请输入11位手机号");
+        }
+        if (isEmpty(reason)) {
+            errors.add("请填写来访事由");
+        }
+        if (!errors.isEmpty()) {
+            writeJson(resp, JsonResult.fail(String.join("；", errors)));
             return;
         }
 
