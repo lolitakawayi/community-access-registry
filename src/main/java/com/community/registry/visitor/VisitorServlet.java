@@ -46,6 +46,16 @@ public class VisitorServlet extends BaseServlet {
             return;
         }
 
+        if (!isIdCard(idCard.trim())) {
+            writeJson(resp, JsonResult.fail("身份证号格式不正确，请输入18位身份证号"));
+            return;
+        }
+
+        if (!isMobile(phone.trim())) {
+            writeJson(resp, JsonResult.fail("手机号格式不正确，请输入11位手机号"));
+            return;
+        }
+
         String password;
         do {
             password = PasswordUtil.generateVisitorPassword();
@@ -69,5 +79,15 @@ public class VisitorServlet extends BaseServlet {
 
     private static boolean isEmpty(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    /** 身份证号格式校验：18 位，前 17 位数字，末位为数字或 X（大小写均可）。 */
+    private static boolean isIdCard(String s) {
+        return s != null && s.matches("\\d{17}[\\dXx]");
+    }
+
+    /** 手机号格式校验：11 位，以 1 开头、第二位为 3-9。 */
+    private static boolean isMobile(String s) {
+        return s != null && s.matches("1[3-9]\\d{9}");
     }
 }

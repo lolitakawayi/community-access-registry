@@ -9,7 +9,7 @@ import java.security.SecureRandom;
  *
  * 说明：
  *   - {@link #generateVisitorPassword()} 生成 8 位访客密码，含大写字母、小写字母、数字（R3-1 原文）。
- *     唯一性与超时失效的「业务判定」由 B2（张绪鑫）基于 visitor 表实现，本工具只负责生成。
+ *     密码唯一性由 B2（张绪鑫）基于 visitor 表实现，本工具只负责生成。
  *   - {@link #sha256(String)} 用于管理员密码的存储与校验（R4-1，B3 登录时同法哈希比对）。
  */
 public final class PasswordUtil {
