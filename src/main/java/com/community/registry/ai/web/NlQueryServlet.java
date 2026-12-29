@@ -1,6 +1,7 @@
 package com.community.registry.ai.web;
 
 import com.community.registry.ai.dao.AccessRecordAiDao;
+import com.community.registry.ai.service.LlmQueryParser;
 import com.community.registry.ai.service.NlQueryParser;
 import com.community.registry.ai.service.QuerySpec;
 import com.community.registry.common.web.BaseServlet;
@@ -32,9 +33,15 @@ public class NlQueryServlet extends BaseServlet {
             return;
         }
         try {
-            QuerySpec spec = NlQueryParser.parse(req.getParameter("q"));
+            String q = req.getParameter("q");
+            // 联网时优先大模型解析，离线或解析失败时回退到离线关键词规则
+            QuerySpec spec = LlmQueryParser.tryParse(q);
+            if (spec == null) {
+                spec = NlQueryParser.parse(q);
+            }
             List<Map<String, Object>> rows = dao.query(spec);
             Map<String, Object> data = new HashMap<>();
+            data.put("mode", spec.mode);
             data.put("description", spec.description);
             data.put("count", rows.size());
             data.put("rows", rows);

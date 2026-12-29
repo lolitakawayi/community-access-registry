@@ -11,10 +11,10 @@ import java.util.regex.Pattern;
 /**
  * 自然语言查询解析器（R6-2，B1 尤哲希）。
  *
- * 说明：本阶段以「规则解析」模拟大模型理解自然语言，覆盖 R6-2 示例
- * 「上周晚上8点后所有外来人员记录」及常见变体（昨天 / 本周 / 最近N天 / 业主 / 非业主 / 时间区间等）。
+ * 说明：本类为「离线关键词规则解析」，在无法联网使用大模型时作为兜底，
+ * 覆盖 R6-2 示例「上周晚上8点后所有外来人员记录」及常见变体（昨天 / 本周 / 最近N天 / 业主 / 非业主 / 时间区间等）。
  * 解析结果为 {@link QuerySpec}，由 {@code AccessRecordAiDao} 组装成只读 SQL。
- * 后续如需接入真实大模型，可整体替换本类，不改调用方。
+ * 联网时优先由 {@link LlmQueryParser} 调用大模型解析，失败后再回退到本类。
  */
 public final class NlQueryParser {
 
@@ -42,6 +42,7 @@ public final class NlQueryParser {
         String text = query.trim();
         QuerySpec spec = new QuerySpec();
         spec.original = text;
+        spec.mode = "keyword";
 
         // 1) 人员类型
         if (containsAny(text, "外来人员", "外来", "非业主", "访客")) {

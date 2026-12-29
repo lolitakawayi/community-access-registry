@@ -29,4 +29,7 @@ public class QuerySpec {
 
     /** 解析后的中文描述，用于前端展示「系统理解了什么」。 */
     public String description;
+
+    /** 解析模式：llm 在线大模型 / keyword 离线关键词。 */
+    public String mode = "keyword";
 }
