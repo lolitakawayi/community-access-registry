@@ -50,7 +50,7 @@ public class ReasonServlet extends BaseServlet {
                 case "classify" -> {
                     String reason = str(body, "reason");
                     // 联网时优先大模型归类，离线或归类失败时回退到离线关键词规则
-                    String category = LlmReasonClassifier.tryClassify(reason);
+                    String category = LlmReasonClassifier.tryClassify(reason); // 大模型归类
                     String mode = "llm";
                     if (category == null) {
                         category = ReasonClassifier.classify(reason);
