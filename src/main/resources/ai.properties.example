@@ -1,0 +1,31 @@
+# ============================================================================
+# AI 大模型（在线）连接配置模板
+# 使用方法：复制本文件为 ai.properties，按需调整。
+#
+# 两种典型配置（二选一）：
+# ── 方式一：免密钥的免费公开端点（默认，无需注册、无需 Key，适合简单归类/解析）──
+#   ai.llm.enabled=true
+#   ai.llm.base-url=https://text.pollinations.ai
+#   ai.llm.chat-path=/openai
+#   ai.llm.api-key=
+#   ai.llm.model=openai
+#
+# ── 方式二：需要 Key 的更稳定模型（如 DeepSeek，免费注册后获取 Key）──
+#   ai.llm.enabled=true
+#   ai.llm.base-url=https://api.deepseek.com
+#   ai.llm.chat-path=/chat/completions
+#   ai.llm.api-key=sk-你的真实Key
+#   ai.llm.model=deepseek-chat
+#
+# 说明：
+#   - 联网且配置正确时，自然语言查询与来访事由归类优先使用大模型；
+#   - 离线、未启用或调用失败时，自动回退到本地关键词规则，功能始终可用；
+#   - ai.llm.enabled=false 时直接使用离线关键词模式。
+# 注意：ai.properties 已被 .gitignore 排除，禁止将真实 API Key 提交到仓库。
+# ============================================================================
+ai.llm.enabled=true
+ai.llm.base-url=https://text.pollinations.ai
+ai.llm.chat-path=/openai
+ai.llm.api-key=
+ai.llm.model=openai
+ai.llm.timeout-ms=15000

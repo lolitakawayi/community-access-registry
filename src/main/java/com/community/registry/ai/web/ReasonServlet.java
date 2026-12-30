@@ -1,6 +1,7 @@
 package com.community.registry.ai.web;
 
 import com.community.registry.ai.dao.VisitorAiDao;
+import com.community.registry.ai.service.LlmReasonClassifier;
 import com.community.registry.ai.service.ReasonClassifier;
 import com.community.registry.common.web.BaseServlet;
 import com.community.registry.common.web.JsonResult;
@@ -48,9 +49,17 @@ public class ReasonServlet extends BaseServlet {
             switch (action == null ? "" : action) {
                 case "classify" -> {
                     String reason = str(body, "reason");
+                    // 联网时优先大模型归类，离线或归类失败时回退到离线关键词规则
+                    String category = LlmReasonClassifier.tryClassify(reason);
+                    String mode = "llm";
+                    if (category == null) {
+                        category = ReasonClassifier.classify(reason);
+                        mode = "keyword";
+                    }
                     Map<String, Object> data = new HashMap<>();
                     data.put("reason", reason);
-                    data.put("category", ReasonClassifier.classify(reason));
+                    data.put("category", category);
+                    data.put("mode", mode);
                     writeJson(resp, JsonResult.ok(data));
                 }
                 case "backfill" -> {
@@ -68,7 +77,8 @@ public class ReasonServlet extends BaseServlet {
         }
     }
 
-    /** 对 visitor 表中未归类的记录逐条归类并回填 category。 */
+    /** 对 visitor 表中未归类的记录逐条归类并回填 category。
+     *  批量回填统一走离线关键词规则，保证大批量场景下快速、确定地完成。 */
     private int backfill() {
         List<Map<String, Object>> rows = dao.listUnclassified();
         int updated = 0;

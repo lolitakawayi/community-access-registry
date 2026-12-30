@@ -290,7 +290,8 @@
             finish();
             try {
                 var data = res && res.data ? res.data : {};
-                $('#classifyResult').html('来访事由「' + escapeHtml(data.reason) + '」自动归类为：<span class="badge">' + escapeHtml(data.category) + '</span>').attr('aria-busy', 'false').show();
+                var modeText = data.mode === 'llm' ? '（在线大模型）' : '（离线关键词）';
+                $('#classifyResult').html('来访事由「' + escapeHtml(data.reason) + '」自动归类为' + modeText + '：<span class="badge">' + escapeHtml(data.category) + '</span>').attr('aria-busy', 'false').show();
             } catch (renderErr) {
                 finish();
                 clearResult();
@@ -372,7 +373,8 @@
             try {
                 var data = res && res.data ? res.data : {};
                 var rows = Array.isArray(data.rows) ? data.rows : [];
-                var summary = '系统理解：' + escapeHtml(data.description) + '　共 ' + escapeHtml(data.count) + ' 条记录';
+                var modeText = data.mode === 'llm' ? '（在线大模型）' : '（离线关键词）';
+                var summary = '系统理解' + modeText + '：' + escapeHtml(data.description) + '　共 ' + escapeHtml(data.count) + ' 条记录';
                 var html = rows.length === 0 ? '<tr><td colspan="6" class="empty">无符合条件的记录</td></tr>' : '';
                 rows.forEach(function (r) {
                     html += '<tr><td>' + escapeHtml(r && r.name) + '</td>'

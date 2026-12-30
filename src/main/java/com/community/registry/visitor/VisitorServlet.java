@@ -1,5 +1,6 @@
 package com.community.registry.visitor;
 
+import com.community.registry.ai.service.LlmReasonClassifier;
 import com.community.registry.ai.service.ReasonClassifier;
 import com.community.registry.common.util.PasswordUtil;
 import com.community.registry.common.web.BaseServlet;
@@ -89,8 +90,12 @@ public class VisitorServlet extends BaseServlet {
         v.setReason(reason.trim());
         v.setVisitStart(visitStart);
         v.setVisitEnd(visitEnd);
-        // R6-1 来访事由自动归类：登记时即按关键词规则归入固定类别，便于后续按类别统计
-        v.setCategory(ReasonClassifier.classify(reason.trim()));
+        // R6-1 来访事由自动归类：联网时优先大模型，离线或失败时回退关键词规则，便于后续按类别统计
+        String category = LlmReasonClassifier.tryClassify(reason.trim());
+        if (category == null) {
+            category = ReasonClassifier.classify(reason.trim());
+        }
+        v.setCategory(category);
         v.setPassword(password);
 
         if (visitorDao.insert(v) > 0) {
