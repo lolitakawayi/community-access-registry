@@ -13,9 +13,10 @@ public class VisitorDao extends BaseDao {
     }
 
     public int insert(Visitor v) {
-        return update("INSERT INTO visitor (name, id_card, phone, reason, category, password) "
-                        + "VALUES (?, ?, ?, ?, ?, ?)",
-                v.getName(), v.getIdCard(), v.getPhone(), v.getReason(), v.getCategory(),
+        return update("INSERT INTO visitor (name, id_card, phone, reason, visit_start, visit_end, category, password) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                v.getName(), v.getIdCard(), v.getPhone(), v.getReason(),
+                v.getVisitStart(), v.getVisitEnd(), v.getCategory(),
                 v.getPassword());
     }
 }

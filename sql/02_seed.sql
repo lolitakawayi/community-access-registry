@@ -25,12 +25,12 @@ INSERT INTO owner (name, id_card, phone, building_id, room_no, password, confirm
 ('赵敏', '110101199505041111', '13900000004', 2, '202', 'min666', 1),
 ('刘洋', '110101199710152222', NULL, 3, NULL, '123456', 0);
 
--- ---------- 访客（R3-1 / R6-1 样本：8 位密码含大小写字母+数字，唯一） ----------
-INSERT INTO visitor (name, id_card, phone, reason, category, password) VALUES
-('陈先生', '110101198501013333', '13700000001', '探望父母', '探亲', 'Abc12345'),
-('孙阿姨', '110101197506014444', '13700000002', '上门保洁', '家政', 'Bcd23456'),
-('快递员小李', '110101199901015555', '13700000003', '送快递包裹', '快递', 'Cde34567'),
-('维修工老周', '110101198201016666', '13700000004', '维修厨房水管', '维修', 'Def45678');
+-- ---------- 访客（R3-1 / R6-1 样本：8 位密码含大小写字母+数字，唯一；拜访时间范围当前有效） ----------
+INSERT INTO visitor (name, id_card, phone, reason, visit_start, visit_end, category, password) VALUES
+('陈先生', '110101198501013333', '13700000001', '探望父母', NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY, '探亲', 'Abc12345'),
+('孙阿姨', '110101197506014444', '13700000002', '上门保洁', NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 2 DAY, '家政', 'Bcd23456'),
+('快递员小李', '110101199901015555', '13700000003', '送快递包裹', NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY, '快递', 'Cde34567'),
+('维修工老周', '110101198201016666', '13700000004', '维修厨房水管', NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 3 DAY, '维修', 'Def45678');
 
 -- ---------- 进出记录（R5-1 样本） ----------
 INSERT INTO access_record (name, is_owner, id_card, phone, enter_time, leave_time) VALUES

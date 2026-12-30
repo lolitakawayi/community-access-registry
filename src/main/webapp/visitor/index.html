@@ -97,6 +97,16 @@
                 <label for="visitorReason">来访事由</label>
                 <input type="text" id="visitorReason" placeholder="如：探望父母、上门保洁、送快递、维修">
             </div>
+            <div class="field-grid">
+                <div class="form-item">
+                    <label for="visitorStart">拜访开始时间</label>
+                    <input type="datetime-local" id="visitorStart">
+                </div>
+                <div class="form-item">
+                    <label for="visitorEnd">拜访结束时间</label>
+                    <input type="datetime-local" id="visitorEnd">
+                </div>
+            </div>
 
             <button id="btnRegister" type="button" class="btn btn-primary btn-lg btn-block">登记并生成密码</button>
             <p id="msg" class="msg" role="status" aria-live="polite"></p>
@@ -113,7 +123,7 @@
                     <p id="pwdText" class="pass-code"></p>
                     <button type="button" id="copyPwd" class="pass-copy">复制</button>
                 </div>
-                <p class="pass-note">请妥善保管密码，到访时在门禁处输入即可通行。</p>
+                <p class="pass-note">请妥善保管密码，仅限填写的拜访时间范围内使用，超出时间范围密码自动失效。</p>
             </div>
 
             <button id="btnExit" type="button" class="btn btn-ghost btn-block" style="margin-top: 12px;">返回首页</button>
@@ -182,12 +192,14 @@
         clearResult();
         try { $('#btnRegister').attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
 
-        var name, idCard, phone, reason;
+        var name, idCard, phone, reason, visitStart, visitEnd;
         try {
             name = $('#visitorName').val().trim();
             idCard = $('#visitorIdCard').val().trim();
             phone = $('#visitorPhone').val().trim();
             reason = $('#visitorReason').val().trim();
+            visitStart = $('#visitorStart').val().trim();
+            visitEnd = $('#visitorEnd').val().trim();
         } catch (readErr) {
             try { $('#btnRegister').prop('disabled', false).attr('aria-busy', 'false'); } catch (e) { /* DOM unavailable */ }
             setMsg('#cf3f57', '登记信息读取失败，请重试');
@@ -207,6 +219,14 @@
             errors.push('手机号格式不正确，请输入11位手机号');
         }
         if (!reason) { errors.push('请填写来访事由'); }
+        if (!visitStart) {
+            errors.push('请填写拜访开始时间');
+        }
+        if (!visitEnd) {
+            errors.push('请填写拜访结束时间');
+        } else if (visitStart && new Date(visitEnd) < new Date(visitStart)) {
+            errors.push('离开时间不能早于登记时间');
+        }
         if (errors.length > 0) {
             setMsg('#cf3f57', errors.join('；'));
             return;
@@ -228,7 +248,7 @@
         }
         var payload;
         try {
-            payload = formParams({ name: name, idCard: idCard, phone: phone, reason: reason });
+            payload = formParams({ name: name, idCard: idCard, phone: phone, reason: reason, visitStart: visitStart, visitEnd: visitEnd });
             requestThen(function () { return http.post('/visitor/api/register', payload); }, function (res) {
                 if (!settle()) { return; }
                 try {

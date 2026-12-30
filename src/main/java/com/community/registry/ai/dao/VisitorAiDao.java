@@ -12,7 +12,7 @@ import java.util.Map;
 public class VisitorAiDao extends BaseDao {
 
     public List<Map<String, Object>> list() {
-        // 来访时间范围取自独立门禁（access_record）登记的进入/离开时间，而非访客自行填写的时间。
+        // 展示真实进出时间时取独立门禁（access_record）登记的进入/离开时间；访客自行填写的拜访时间范围用于门禁密码时效校验。
         return queryList("SELECT v.id, v.name, v.id_card, v.phone, v.reason, v.category, "
                 + "DATE_FORMAT(a.enter_time, '%Y-%m-%d %H:%i:%s') AS enter_time, "
                 + "DATE_FORMAT(a.leave_time, '%Y-%m-%d %H:%i:%s') AS leave_time "

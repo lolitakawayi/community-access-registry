@@ -10,6 +10,8 @@ public class Visitor {
     private String idCard;
     private String phone;
     private String reason;
+    private String visitStart;
+    private String visitEnd;
     private String password;
     private String category;
 
@@ -51,6 +53,22 @@ public class Visitor {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    public String getVisitStart() {
+        return visitStart;
+    }
+
+    public void setVisitStart(String visitStart) {
+        this.visitStart = visitStart;
+    }
+
+    public String getVisitEnd() {
+        return visitEnd;
+    }
+
+    public void setVisitEnd(String visitEnd) {
+        this.visitEnd = visitEnd;
     }
 
     public String getPassword() {

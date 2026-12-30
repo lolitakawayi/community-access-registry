@@ -93,6 +93,17 @@ public class GateServlet extends BaseServlet {
                     writeJson(resp, JsonResult.fail("访客密码不存在"));
                     return;
                 }
+                if ("enter".equals(action)) {
+                    String windowStatus = String.valueOf(visitor.get("windowStatus"));
+                    if ("not_started".equals(windowStatus)) {
+                        writeJson(resp, JsonResult.fail("访客密码尚未到拜访时间，暂不能进入"));
+                        return;
+                    }
+                    if ("expired".equals(windowStatus)) {
+                        writeJson(resp, JsonResult.fail("访客密码已超出拜访时间范围，已失效"));
+                        return;
+                    }
+                }
                 personName = String.valueOf(visitor.get("name"));
                 idCard = String.valueOf(visitor.get("id_card"));
                 phone = visitor.get("phone") == null ? null : String.valueOf(visitor.get("phone"));

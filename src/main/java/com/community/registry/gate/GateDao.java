@@ -14,7 +14,14 @@ public class GateDao extends BaseDao {
     }
 
     public Map<String, Object> findVisitorByPassword(String password) {
-        return queryOne("SELECT id, name, id_card, phone, password FROM visitor WHERE password = ?", password);
+        return queryOne(
+                "SELECT id, name, id_card, phone, password, "
+                + "DATE_FORMAT(visit_start, '%Y-%m-%d %H:%i:%s') AS visitStart, "
+                + "DATE_FORMAT(visit_end, '%Y-%m-%d %H:%i:%s') AS visitEnd, "
+                + "CASE WHEN NOW() < visit_start THEN 'not_started' "
+                + "     WHEN NOW() > visit_end THEN 'expired' "
+                + "     ELSE 'valid' END AS windowStatus "
+                + "FROM visitor WHERE password = ?", password);
     }
 
     /** 该人员当前未登记的进入记录（leave_time 为空）。 */

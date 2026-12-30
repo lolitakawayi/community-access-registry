@@ -17,8 +17,9 @@ import java.util.List;
  *
  * <p>URL（对应契约前缀 /visitor/，接口统一挂在 /visitor/api/ 下，避免与静态页面 /visitor/index.html 冲突）：
  * <ul>
- *   <li>POST /visitor/api/register —— 录入姓名 / 身份证号 / 手机号 / 来访事由，
- *       生成 8 位含大小写字母与数字的密码，保证唯一性（R3-1）。</li>
+ *   <li>POST /visitor/api/register —— 录入姓名 / 身份证号 / 手机号 / 来访事由 / 拜访时间范围，
+ *       生成 8 位含大小写字母与数字的密码，保证唯一性（R3-1）；离开时间不得早于登记时间，
+ *       超出时间范围后密码失效。</li>
  * </ul>
  */
 @WebServlet("/visitor/api/*")
@@ -42,6 +43,8 @@ public class VisitorServlet extends BaseServlet {
         String idCard = req.getParameter("idCard");
         String phone = req.getParameter("phone");
         String reason = req.getParameter("reason");
+        String visitStart = normalizeVisitTime(req.getParameter("visitStart"));
+        String visitEnd = normalizeVisitTime(req.getParameter("visitEnd"));
 
         List<String> errors = new ArrayList<>();
         if (isEmpty(name)) {
@@ -60,6 +63,15 @@ public class VisitorServlet extends BaseServlet {
         if (isEmpty(reason)) {
             errors.add("请填写来访事由");
         }
+        if (visitStart == null) {
+            errors.add("请填写正确的拜访开始时间");
+        }
+        if (visitEnd == null) {
+            errors.add("请填写正确的拜访结束时间");
+        }
+        if (visitStart != null && visitEnd != null && visitEnd.compareTo(visitStart) < 0) {
+            errors.add("离开时间不能早于登记时间");
+        }
         if (!errors.isEmpty()) {
             writeJson(resp, JsonResult.fail(String.join("；", errors)));
             return;
@@ -75,6 +87,8 @@ public class VisitorServlet extends BaseServlet {
         v.setIdCard(idCard.trim());
         v.setPhone(phone.trim());
         v.setReason(reason.trim());
+        v.setVisitStart(visitStart);
+        v.setVisitEnd(visitEnd);
         // R6-1 来访事由自动归类：登记时即按关键词规则归入固定类别，便于后续按类别统计
         v.setCategory(ReasonClassifier.classify(reason.trim()));
         v.setPassword(password);
@@ -88,6 +102,21 @@ public class VisitorServlet extends BaseServlet {
 
     private static boolean isEmpty(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    /** 把前端传入的拜访时间统一为 "yyyy-MM-dd HH:mm:ss"；格式非法返回 null。 */
+    private static String normalizeVisitTime(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String s = raw.trim().replace('T', ' ');
+        if (s.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}")) {
+            return s + ":00";
+        }
+        if (s.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")) {
+            return s;
+        }
+        return null;
     }
 
     /** 身份证号格式校验：18 位，前 17 位数字，末位为数字或 X（大小写均可）。 */

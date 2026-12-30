@@ -68,7 +68,7 @@ CREATE TABLE access_record (
 
 -- ----------------------------------------------------------------------------
 -- R3-1 访客来访登记数据载体 visitor（实现载体，非新增功能）
--- 字段依据：姓名 / 身份证号 / 手机号 / 来访事由 / 8位唯一密码（R3-1 原文）
+-- 字段依据：姓名 / 身份证号 / 手机号 / 来访事由 / 时间范围 / 8位唯一密码（R3-1 原文）
 --           category 为 R6-1 事由自动归类结果（实现约定）
 -- ----------------------------------------------------------------------------
 DROP TABLE IF EXISTS visitor;
@@ -78,6 +78,8 @@ CREATE TABLE visitor (
     id_card     VARCHAR(18)  NOT NULL                COMMENT '身份证号（R3-1 原文）',
     phone       VARCHAR(20)  NOT NULL                COMMENT '手机号（R3-1 原文）',
     reason      VARCHAR(200) NOT NULL                COMMENT '来访事由（R3-1 原文）',
+    visit_start DATETIME     NOT NULL                COMMENT '拜访开始时间（R3-1 原文，时间范围）',
+    visit_end   DATETIME     NOT NULL                COMMENT '拜访结束时间（R3-1 原文，时间范围）',
     category    VARCHAR(50)           DEFAULT NULL   COMMENT '事由自动归类结果（实现约定，支撑 R6-1）',
     password    VARCHAR(8)   NOT NULL                COMMENT '8位访客密码（R3-1 原文，唯一）',
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间（实现约定）',
